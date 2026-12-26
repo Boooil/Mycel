@@ -69,7 +69,6 @@
 #include <QtGui/QAction>
 #include <QtGui/QCloseEvent>
 #include <QtGui/QScreen>
-#include <QtMultimedia/QAudioOutput>
 #include <QtMultimedia/QMediaPlayer>
 #include <QtMultimediaWidgets/QVideoWidget>
 #include <QtNetwork/QNetworkAccessManager>
@@ -1214,8 +1213,8 @@ void mycelMessageHandler(QtMsgType type, const QMessageLogContext& context, cons
 
 int mycelMain(int argc, char* argv[])
 {
-    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 #if MYCEL_HAS_WEBENGINE
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     if (qEnvironmentVariableIsEmpty("QTWEBENGINE_CHROMIUM_FLAGS")) {
         qputenv("QTWEBENGINE_CHROMIUM_FLAGS",
                 QByteArrayLiteral("--ignore-gpu-blocklist "

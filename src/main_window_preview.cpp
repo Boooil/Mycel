@@ -409,7 +409,16 @@ void MainWindow::loadSidePreviewFile(const QString& path)
         }
 
         if (isVideoPreviewFile(info)) {
-            if (!sidePreviewPlayer_ || !sidePreviewVideo_) {
+            if (!sidePreviewPlayer_) {
+                // Side previews are silent. Leave audio disconnected to avoid probing
+                // audio devices, and load the multimedia backend only on first use.
+                sidePreviewVideo_ = new QVideoWidget(sidePreviewStack_);
+                sidePreviewStack_->addWidget(sidePreviewVideo_);
+                sidePreviewVideo_->installEventFilter(this);
+                sidePreviewPlayer_ = new QMediaPlayer(this);
+                sidePreviewPlayer_->setVideoOutput(sidePreviewVideo_);
+            }
+            if (!sidePreviewPlayer_->isAvailable()) {
                 showSidePreviewText(QCoreApplication::translate("Mycel", "動画プレビューを利用できません。"), QCoreApplication::translate("Mycel", "動画プレビュー無効"));
                 return;
             }
@@ -760,7 +769,7 @@ void MainWindow::applyTextPaneTheme()
             const QColor debugBackground = uiTheme_ == AppTheme::Dark ? QColor("#0f1419") : QColor("#111827");
             debugText_->setStyleSheet(QStringLiteral(
                                           "QPlainTextEdit { background: %1; color: #e5e7eb; border: none; "
-                                          "font-family: Menlo, Consolas, monospace; font-size: 11px; }")
+                                          "font-size: 11px; }")
                                           .arg(cssColor(debugBackground)));
         }
         if (renameEdit_) {

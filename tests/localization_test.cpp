@@ -133,6 +133,9 @@ int main(int argc, char** argv)
         }
         CHECK(recentRootPaths().contains(options.rootPath));
         MainWindow window(options.rootPath, true);
+        // Opening a folder must not initialize the multimedia backend.
+        CHECK(!window.findChild<QMediaPlayer*>());
+        CHECK(!window.findChild<QVideoWidget*>());
         window.show();
         QElapsedTimer timer;
         timer.start();

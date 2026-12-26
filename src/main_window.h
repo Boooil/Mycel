@@ -71,7 +71,6 @@
 #include <QtGui/QAction>
 #include <QtGui/QCloseEvent>
 #include <QtGui/QScreen>
-#include <QtMultimedia/QAudioOutput>
 #include <QtMultimedia/QMediaPlayer>
 #include <QtMultimediaWidgets/QVideoWidget>
 #include <QtNetwork/QNetworkAccessManager>
@@ -1816,7 +1815,6 @@ private:
 #endif
     QVideoWidget* sidePreviewVideo_ = nullptr;
     QMediaPlayer* sidePreviewPlayer_ = nullptr;
-    QAudioOutput* sidePreviewAudioOutput_ = nullptr;
     TextEditor* sideEditor_ = nullptr;
     QLabel* sideModeLabel_ = nullptr;
     QLabel* sideEditorPathLabel_ = nullptr;

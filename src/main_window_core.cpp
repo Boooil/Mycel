@@ -1,5 +1,6 @@
 #include "main_window.h"
 #include "language.h"
+#include <QFontDatabase>
 
 MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* parent)
         : QMainWindow(parent), rootPath_(std::move(rootPath)), mycelStorageEnabled_(mycelStorageEnabled)
@@ -43,10 +44,6 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         sidePreviewText_->setLineWrapMode(QTextEdit::WidgetWidth);
         sidePreviewImage_ = new AspectImagePreview(sidePreviewStack_);
         sidePreviewImage_->setAlignment(Qt::AlignCenter);
-        // sideHtmlWeb_ (QtWebEngine) is created lazily on first HTML preview — see
-        // ensureHtmlPreviewView(). Initializing Chromium at startup is the heaviest part of launch
-        // and is only needed for HTML files, so it is deferred.
-        sidePreviewVideo_ = new QVideoWidget(sidePreviewStack_);
         sideEditor_ = new TextEditor(sideEditorPanel_);
         sideEditor_->setReadOnly(true);
         sideEditor_->setPlaceholderText({});
@@ -59,21 +56,10 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
             "selection-color: #ffffff; }"));
         sidePreviewStack_->addWidget(sidePreviewText_);
         sidePreviewStack_->addWidget(sidePreviewImage_);
-        if (sidePreviewVideo_) {
-            sidePreviewStack_->addWidget(sidePreviewVideo_);
-        }
         sidePreviewStack_->addWidget(sideEditor_);
         sidePreviewText_->installEventFilter(this);
         sidePreviewText_->viewport()->installEventFilter(this);
         sidePreviewImage_->installEventFilter(this);
-        if (sidePreviewVideo_) {
-            sidePreviewVideo_->installEventFilter(this);
-            sidePreviewAudioOutput_ = new QAudioOutput(this);
-            sidePreviewAudioOutput_->setMuted(true);
-            sidePreviewPlayer_ = new QMediaPlayer(this);
-            sidePreviewPlayer_->setAudioOutput(sidePreviewAudioOutput_);
-            sidePreviewPlayer_->setVideoOutput(sidePreviewVideo_);
-        }
         editorLayout->addWidget(sideModeLabel_);
         editorLayout->addWidget(sideEditorPathLabel_);
         editorLayout->addWidget(sideEditorStatusLabel_);
@@ -105,9 +91,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         debugText_->setReadOnly(true);
         debugText_->setFocusPolicy(Qt::StrongFocus);
         debugText_->setMaximumBlockCount(600);
-        debugText_->setStyleSheet(QStringLiteral(
-            "QPlainTextEdit { background: #111827; color: #e5e7eb; border: none; "
-            "font-family: Menlo, Consolas, monospace; font-size: 11px; }"));
+        debugText_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
         debugLayout->addWidget(copyDebugButton, 0, Qt::AlignLeft);
         debugLayout->addWidget(debugText_, 1);
         debugDock_->setWidget(debugPanel);
