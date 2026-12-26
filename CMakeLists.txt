@@ -62,6 +62,7 @@ if(APPLE)
 endif()
 
 if(WIN32)
+    target_link_libraries(mycel PRIVATE shell32)
     target_sources(mycel PRIVATE assets/mycel.rc)
     set_target_properties(mycel PROPERTIES WIN32_EXECUTABLE ON)
 endif()

@@ -33,6 +33,7 @@ class NodeItem final : public QGraphicsItem {
 public:
     NodeItem(Node* node, MainWindow* window) : node_(node), window_(window)
     {
+        setToolTip(QStringLiteral("<pre>%1</pre>").arg(node->name.toHtmlEscaped()));
         layoutCenter_ = node_->center;
         setPos(node_->center);
         setFlags(QGraphicsItem::ItemIsSelectable | QGraphicsItem::ItemSendsGeometryChanges);

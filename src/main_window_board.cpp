@@ -394,16 +394,15 @@ void MainWindow::createBoardPatternInteractive()
         QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QStringLiteral("新しいパターン名:"),
                                              QLineEdit::Normal,
                                              QStringLiteral("パターン%1").arg(availableBoardPatternNames().size() + 1),
-                                             &ok)
-                           .trimmed();
+                                             &ok);
         if (!ok || name.isEmpty()) {
             return;
         }
-        name.remove(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")));  // keep it file-name safe
-        if (name.isEmpty()) {
+        if (!name.isValidUtf16() || name.contains(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")))) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("パターン名に使えない文字があります。"));
             return;
         }
-        if (availableBoardPatternNames().contains(name)) {
+        if (QFileInfo::exists(boardPatternFilePath(name))) {
             QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("同名のパターンが既にあります。"));
             return;
         }
@@ -427,16 +426,15 @@ void MainWindow::renameBoardPatternInteractive()
         }
         bool ok = false;
         QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QStringLiteral("新しいパターン名:"),
-                                             QLineEdit::Normal, boardPatternName_, &ok)
-                           .trimmed();
+                                             QLineEdit::Normal, boardPatternName_, &ok);
         if (!ok || name.isEmpty() || name == boardPatternName_) {
             return;
         }
-        name.remove(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")));
-        if (name.isEmpty()) {
+        if (!name.isValidUtf16() || name.contains(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")))) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("パターン名に使えない文字があります。"));
             return;
         }
-        if (availableBoardPatternNames().contains(name)) {
+        if (QFileInfo::exists(boardPatternFilePath(name))) {
             QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("同名のパターンが既にあります。"));
             return;
         }
@@ -591,7 +589,7 @@ void MainWindow::updateBoardPatternMenu()
             boardPatternMenu_->addSeparator();
         }
         for (const QString& name : names) {
-            QAction* action = boardPatternMenu_->addAction(name);
+            QAction* action = boardPatternMenu_->addAction(QString(name).replace("&", "&&"));
             action->setCheckable(true);
             action->setChecked(boardMode_ && name == boardPatternName_);
             connect(action, &QAction::triggered, this, [this, name] { switchBoardPattern(name); });

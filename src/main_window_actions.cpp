@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "process_text.h"
 #include "file_name_order.h"
 
 QString MainWindow::createFileInDirectory(const QString& dirPath, const QString& afterSiblingPath)
@@ -476,7 +477,7 @@ std::pair<QString, QStringList> MainWindow::pipelineRunnerFor(const QString& scr
     }
 
 void MainWindow::runProcessWithOutputDialog(const QString& title, const QString& program, const QStringList& args,
-                                    const QString& workingDir, std::function<void(int)> onFinished)
+                                    const QString& workingDir, std::function<void(int)> onFinished, bool python)
 {
         auto* dialog = new QDialog(this);
         dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -499,7 +500,11 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
 
         auto* process = new QProcess(dialog);
         process->setWorkingDirectory(workingDir);
-        process->setProcessChannelMode(QProcess::MergedChannels);
+        if (python) {
+            auto env = QProcessEnvironment::systemEnvironment();
+            env.insert(QStringLiteral("PYTHONIOENCODING"), QStringLiteral("utf-8"));
+            process->setProcessEnvironment(env);
+        }
 
         auto appendOutput = [output](const QString& text) {
             output->moveCursor(QTextCursor::End);
@@ -508,11 +513,17 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
         };
         appendOutput(QStringLiteral("$ %1 %2\n\n").arg(QFileInfo(program).fileName(), args.join(QLatin1Char(' '))));
 
-        connect(process, &QProcess::readyReadStandardOutput, dialog, [process, appendOutput] {
-            appendOutput(QString::fromUtf8(process->readAllStandardOutput()));
-        });
+        auto stdoutStream = std::make_shared<ProcessText>();
+        auto stderrStream = std::make_shared<ProcessText>();
+        auto drain = [process, appendOutput, stdoutStream, stderrStream](bool final) {
+            appendOutput(stdoutStream->read(process->readAllStandardOutput(), final));
+            appendOutput(stderrStream->read(process->readAllStandardError(), final));
+        };
+        connect(process, &QProcess::readyReadStandardOutput, dialog, [drain] { drain(false); });
+        connect(process, &QProcess::readyReadStandardError, dialog, [drain] { drain(false); });
         connect(process, &QProcess::finished, dialog,
-                [appendOutput, stopButton, onFinished](int code, QProcess::ExitStatus status) {
+                [appendOutput, stopButton, onFinished, drain](int code, QProcess::ExitStatus status) {
+                    drain(true);
                     appendOutput(status == QProcess::CrashExit
                                      ? QStringLiteral("\n[プロセスが異常終了しました]")
                                      : QStringLiteral("\n[終了コード %1]").arg(code));
@@ -521,7 +532,8 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
                         onFinished(status == QProcess::CrashExit ? -1 : code);
                     }
                 });
-        connect(process, &QProcess::errorOccurred, dialog, [appendOutput, stopButton](QProcess::ProcessError) {
+        connect(process, &QProcess::errorOccurred, dialog, [appendOutput, stopButton](QProcess::ProcessError error) {
+            if (error != QProcess::FailedToStart) return;
             appendOutput(QStringLiteral("\n[プロセスの起動に失敗しました]"));
             stopButton->setEnabled(false);
         });
@@ -662,7 +674,7 @@ void MainWindow::runPipelineForScript(const QString& scriptPath)
                                        if (code == 0) {
                                            selectNodePath(outPath, true);
                                        }
-                                   });
+                                   }, scriptInfo.suffix().toLower() == QStringLiteral("py"));
     }
 
 bool MainWindow::openSelectedNode()
@@ -1734,7 +1746,12 @@ void MainWindow::importArchive()
             return;
         }
 
-        const QString archiveText = QString::fromUtf8(archiveFile.readAll());
+        const auto bytes = archiveFile.readAll();
+        if (!bytes.isValidUtf8() || archiveFile.error() != QFile::NoError) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("アーカイブを UTF-8 で読み込めません。"));
+            return;
+        }
+        const QString archiveText = QString::fromUtf8(bytes);
         const QStringList lines = archiveText.split(QLatin1Char('\n'), Qt::KeepEmptyParts);
         const QDir archiveDir(QFileInfo(archivePath).absolutePath());
 
@@ -1938,7 +1955,7 @@ void MainWindow::finishInlineRename(bool commit)
 
         finishingRename_ = true;
         const QString path = renamingPath_;
-        const QString name = renameEdit_->text().trimmed();
+        const QString name = renameEdit_->text();
         renameEdit_->removeEventFilter(this);
         scene_.removeItem(renameProxy_);
         delete renameProxy_;

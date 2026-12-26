@@ -172,6 +172,11 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
     QMenu menu;
     const bool multiItemSelection = isSelected() && window->selectedDeletableItemCount() > 1;
     const QString itemPath = node_->path;
+    QAction* copyName = menu.addAction(QStringLiteral("名前をコピー"));
+    QObject::connect(copyName, &QAction::triggered, &menu, [name = node_->name] {
+        QApplication::clipboard()->setText(name);
+    });
+    menu.addSeparator();
     auto addColorMenu = [window](QMenu& parentMenu, std::vector<QAction*>& colorActions, QAction*& clearColorAction,
                                  bool clearEnabled) {
         if (!window || !window->mycelStorageEnabled()) {
@@ -1221,11 +1226,7 @@ int main(int argc, char* argv[])
                                   "--disable-renderer-backgrounding"));
     }
 #endif
-    QStringList rawArguments;
-    rawArguments.reserve(argc);
-    for (int i = 0; i < argc; ++i) {
-        rawArguments << QString::fromLocal8Bit(argv[i]);
-    }
+    const QStringList rawArguments = startupArguments(argc, argv);
     StartupOptions options = startupOptions(rawArguments);
     if (options.showVersion) {
         printVersion();
@@ -1240,6 +1241,13 @@ int main(int argc, char* argv[])
     app.setDesktopFileName(QStringLiteral("mycel"));
     g_previousMessageHandler = qInstallMessageHandler(mycelMessageHandler);
     app.setWindowIcon(QIcon(":/icons/mycel.png"));
+    if (!options.valid) {
+        QMessageBox error(QMessageBox::Critical, QStringLiteral("Mycel"),
+                          QStringLiteral("指定したパスを開けません。\n%1").arg(options.rootPath));
+        error.setTextFormat(Qt::PlainText);
+        error.exec();
+        return 1;
+    }
     if (!resolveStartupStorageMode(options)) {
         return 0;
     }

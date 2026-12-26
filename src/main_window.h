@@ -384,7 +384,8 @@ public:
     // window. onFinished(exitCode) runs when the process ends (e.g. to refresh outputs); the
     // process is killed if the window closes.
     void runProcessWithOutputDialog(const QString& title, const QString& program, const QStringList& args,
-                                    const QString& workingDir, std::function<void(int)> onFinished = {});
+                                    const QString& workingDir, std::function<void(int)> onFinished = {},
+                                    bool python = false);
 
 
     // Run a single Go source file as a script (`go run <file>`), showing the output window.

@@ -49,6 +49,7 @@ QWidget* MainWindow::createSearchBar()
         barLayout->addLayout(inputRow);
 
         searchPathLabel_ = new QLabel(searchBar_);
+        searchPathLabel_->setTextFormat(Qt::PlainText);
         searchPathLabel_->setObjectName(QStringLiteral("SearchPathLabel"));
         searchPathLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         searchPathLabel_->hide();  // shown only while a current result exists

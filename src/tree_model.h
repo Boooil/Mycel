@@ -1,4 +1,5 @@
 #pragma once
+#include "startup.h"
 
 // Data model (Node/FileLink), theming, tree scanning/layout, preview-file-type detection,
 // and startup-option parsing -- everything main.cpp needed before it gets into the
@@ -441,15 +442,6 @@ inline QIcon colorDotIcon(const QColor& color)
     painter.setBrush(color);
     painter.drawEllipse(QRectF(3.0, 3.0, 10.0, 10.0));
     return QIcon(pixmap);
-}
-
-inline QString shortLabel(const QString& text)
-{
-    constexpr int limit = 26;
-    if (text.size() <= limit) {
-        return text;
-    }
-    return text.left(limit - 1) + QStringLiteral("…");
 }
 
 bool isTextPreviewFile(const QFileInfo& info);
@@ -1803,7 +1795,7 @@ inline QString youtubeVideoIdFromUrl(const QUrl& url)
     if (host.startsWith(QStringLiteral("www."))) {
         host.remove(0, 4);
     }
-    const QStringList parts = url.path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    const QStringList parts = url.path(QUrl::FullyEncoded).split(QLatin1Char('/'), Qt::SkipEmptyParts);
 
     QString videoId;
     if (host == QStringLiteral("youtu.be")) {
@@ -1879,7 +1871,7 @@ inline std::optional<QUrl> firstUrlFromText(const QString& text)
 inline QString urlShortcutFileName(const QUrl& url)
 {
     QString stem = url.host().trimmed();
-    const QStringList pathParts = url.path().split(QLatin1Char('/'), Qt::SkipEmptyParts);
+    const QStringList pathParts = url.path(QUrl::FullyEncoded).split(QLatin1Char('/'), Qt::SkipEmptyParts);
     if (!pathParts.isEmpty()) {
         const QString lastPart = QUrl::fromPercentEncoding(pathParts.last().toUtf8()).trimmed();
         if (!lastPart.isEmpty()) {
@@ -2821,14 +2813,6 @@ inline FileKindStyle fileKindStyleFor(const QFileInfo& info)
     return {QString(), QColor()};
 }
 
-inline QString normalizedDirectoryPath(const QString& path)
-{
-    QFileInfo info(path);
-    const QString absolutePath = info.isDir() ? info.absoluteFilePath() : info.absolutePath();
-    const QString canonicalPath = QDir(absolutePath).canonicalPath();
-    return canonicalPath.isEmpty() ? QDir(absolutePath).absolutePath() : canonicalPath;
-}
-
 inline bool textInputWidgetHasFocus()
 {
     for (QWidget* widget = QApplication::focusWidget(); widget; widget = widget->parentWidget()) {
@@ -2840,46 +2824,6 @@ inline bool textInputWidgetHasFocus()
         }
     }
     return false;
-}
-
-struct StartupOptions {
-    QString rootPath;
-    bool mycelStorageEnabled = true;
-    bool showVersion = false;
-};
-
-inline StartupOptions startupOptions(const QStringList& arguments)
-{
-    StartupOptions options;
-    QString rootArgument;
-    bool endOfOptions = false;
-
-    for (int i = 1; i < arguments.size(); ++i) {
-        const QString argument = arguments.at(i).trimmed();
-        if (argument.isEmpty()) {
-            continue;
-        }
-        if (!endOfOptions && argument == QStringLiteral("--")) {
-            endOfOptions = true;
-            continue;
-        }
-        if (!endOfOptions && (argument == QStringLiteral("--no-mycel") ||
-                              argument == QStringLiteral("--no-metadata"))) {
-            options.mycelStorageEnabled = false;
-            continue;
-        }
-        if (!endOfOptions && (argument == QStringLiteral("--version") ||
-                              argument == QStringLiteral("-v"))) {
-            options.showVersion = true;
-            continue;
-        }
-        if (rootArgument.isEmpty()) {
-            rootArgument = argument;
-        }
-    }
-
-    options.rootPath = normalizedDirectoryPath(rootArgument.isEmpty() ? QDir::currentPath() : rootArgument);
-    return options;
 }
 
 inline bool hasMycelFolder(const QString& rootPath)

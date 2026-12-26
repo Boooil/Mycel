@@ -30,6 +30,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         sideModeLabel_->setAlignment(Qt::AlignCenter);
         sideModeLabel_->setFixedHeight(24);
         sideEditorPathLabel_ = new QLabel(sideEditorPanel_);
+        sideEditorPathLabel_->setTextFormat(Qt::PlainText);
         sideEditorPathLabel_->setTextInteractionFlags(Qt::TextSelectableByMouse);
         sideEditorPathLabel_->setWordWrap(true);
         sideEditorStatusLabel_ = new QLabel(sideEditorPanel_);
@@ -207,7 +208,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
                 if (QDir::cleanPath(path) == QDir::cleanPath(rootPath_)) {
                     continue;  // skip the folder already open
                 }
-                QAction* item = recentMenu->addAction(QDir::toNativeSeparators(path));
+                QAction* item = recentMenu->addAction(QDir::toNativeSeparators(path).replace("&", "&&"));
                 connect(item, &QAction::triggered, this, [this, path] { openRootFolder(path); });
                 any = true;
             }
