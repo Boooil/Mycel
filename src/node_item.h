@@ -362,7 +362,7 @@ public:
             badgeFont.setBold(true);
             painter->setFont(badgeFont);
             painter->setPen(colors.badgeText);
-            painter->drawText(badge, Qt::AlignCenter, QStringLiteral("配下 %1 件").arg(node_->hiddenChildren));
+            painter->drawText(badge, Qt::AlignCenter, QCoreApplication::translate("Mycel", "配下 %1 件").arg(node_->hiddenChildren));
         } else if (node_->hiddenChildren > 0) {
             painter->setPen(colors.badgeText);
             painter->drawText(QRectF(box.right() - 50.0, box.top(), 44.0, box.height()),
@@ -579,7 +579,7 @@ private:
                 waitFont.setBold(false);
                 painter->setFont(waitFont);
                 painter->setPen(colors.inlinePreviewText);
-                painter->drawText(body, Qt::AlignCenter, QStringLiteral("図・数式を描画中…"));
+                painter->drawText(body, Qt::AlignCenter, QCoreApplication::translate("Mycel", "図・数式を描画中…"));
             }
         }
         if (!previewPixmap.isNull()) {

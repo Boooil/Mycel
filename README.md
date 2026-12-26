@@ -6,6 +6,7 @@ Mycel is a mind-map tool that uses the folders and files on your system as its d
 - Release history: [CHANGELOG.md](CHANGELOG.md)
 - Documentation index: [docs/README.ja.md](docs/README.ja.md)
 - Development plan: [docs/development-plan.ja.md](docs/development-plan.ja.md)
+- [简体中文快速入门](README.zh-CN.md)
 - Japanese documentation: [README.ja.md](README.ja.md)
 
 ## Screenshot
@@ -279,7 +280,7 @@ On macOS, two-finger trackpad slide pans the canvas while trackpad pinch remains
 
 ## Build
 
-Qt 6 Widgets, Multimedia, and MultimediaWidgets are required. EPUB cover previews use
+Qt 6 Widgets, Network, Multimedia, MultimediaWidgets, LinguistTools (lupdate and lrelease), and the Qt base translations for Simplified Chinese and Japanese are required. EPUB cover previews use
 libzip when it is available at build time.
 
 macOS:

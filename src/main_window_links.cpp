@@ -10,7 +10,7 @@ void MainWindow::createLinkedFileBeside(const QString& filePath)
             createFileInDirectory(info.absolutePath());
             return;
         }
-        beginHistoryGroup(QStringLiteral("リンク付きファイル作成"));
+        beginHistoryGroup(QCoreApplication::translate("Mycel", "リンク付きファイル作成"));
         const QString newPath = createFileInDirectory(info.absolutePath(), filePath);  // beside this file
         if (!newPath.isEmpty()) {
             if (Node* from = nodeForPath(filePath)) {
@@ -29,7 +29,7 @@ void MainWindow::addFileLink(Node* from, Node* to)
 {
         if (!mycelStorageEnabled_) {
             QMessageBox::information(this, QStringLiteral("Mycel"),
-                                     QStringLiteral(".mycel なしの制限モードでは関連付けできません。"));
+                                     QCoreApplication::translate("Mycel", ".mycel なしの制限モードでは関連付けできません。"));
             return;
         }
         if (!from || !to || from->isDir || from->path == to->path) {  // link source must be a file; target may be a folder
@@ -78,13 +78,13 @@ void MainWindow::addFileLink(Node* from, Node* to)
                                  .arg(result.blocked ? QStringLiteral("true") : QStringLiteral("false")));
             if (result.blocked) {
                 QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                     QStringLiteral("自分自身または配下へは移動できません。"));
+                                     QCoreApplication::translate("Mycel", "自分自身または配下へは移動できません。"));
                 rebuild(false);
                 return;
             }
             if (!result.failed.empty() || result.moved.empty()) {
                 QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                     QStringLiteral("リンク先への移動ができませんでした。\n%1")
+                                     QCoreApplication::translate("Mycel", "リンク先への移動ができませんでした。\n%1")
                                          .arg(result.failed.empty() ? toPath : result.failed.front().second));
                 rebuild(false);
                 return;
@@ -115,12 +115,12 @@ void MainWindow::addFileLink(Node* from, Node* to)
                 saveOrderFile();
             }
             rebuild(false);  // the tree structure changed (a node moved between folders)
-            recordHistory(QStringLiteral("関連付け"), {{movedEntry.oldPath, movedEntry.newPath}},
+            recordHistory(QCoreApplication::translate("Mycel", "関連付け"), {{movedEntry.oldPath, movedEntry.newPath}},
                           {{movedEntry.newPath, movedEntry.oldPath}}, historyBefore, historySelection);
             return;
         }
         relayout();
-        recordHistory(QStringLiteral("関連付け"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "関連付け"), {}, {}, historyBefore, historySelection);
     }
 
 QStringList MainWindow::linkedDescendantPaths(const QString& sourcePath) const
@@ -186,7 +186,7 @@ void MainWindow::removeIncomingFileLinks(Node* node)
 
         saveLinkFile();
         relayout();
-        recordHistory(QStringLiteral("関連付け解除"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "関連付け解除"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::removeIncomingFileLinksPath(const QString& path)
@@ -219,7 +219,7 @@ bool MainWindow::removeIncomingFileLinksForPaths(const QStringList& paths)
                          fileLinks_.end());
         saveLinkFile();
         relayout();
-        recordHistory(QStringLiteral("関連付け解除"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "関連付け解除"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -281,6 +281,6 @@ void MainWindow::moveFileLinkTargetPath(const QString& path, int direction)
         std::swap(fileLinks_[group.indices[static_cast<std::size_t>(group.pos)]], fileLinks_[swapWith]);
         saveLinkFile();
         relayout();
-        recordHistory(QStringLiteral("横リンク並び替え"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "横リンク並び替え"), {}, {}, historyBefore, historySelection);
     }
 

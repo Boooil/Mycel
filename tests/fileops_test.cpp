@@ -39,6 +39,10 @@ static void testAvailableDestination()
     CHECK(dir.isValid());
     const QDir d(dir.path());
 
+    CHECK(writeFile(d.filePath(QStringLiteral("预算%1.txt"))));
+    CHECK(FileOperationService::availableDestination(d.path(), QStringLiteral("预算%1.txt"), false) ==
+          d.filePath(QStringLiteral("预算%1 2.txt")));
+
     // No conflict: returns the preferred name.
     CHECK(FileOperationService::availableDestination(d.path(), "Note.txt", false) == d.filePath("Note.txt"));
 
@@ -149,6 +153,22 @@ int main(int argc, char** argv)
 {
     QCoreApplication app(argc, argv);
     testAvailableDestination();
+    QTemporaryDir sample;
+    CHECK(sample.isValid());
+    QDir root(sample.path());
+    const QString folder = QStringLiteral("资料 库/研发（上海）/项目甲");
+    CHECK(root.mkpath(folder));
+    for (const QString& name : QStringList{QStringLiteral("字形𠮷.txt"), QStringLiteral("测试😀.png"),
+             QStringLiteral("资料%20甲.txt"), QStringLiteral("资料 甲.txt"), QStringLiteral("预算 #50% & 进度.txt"),
+             QStringLiteral("報告・版本２.txt")}) {
+        const QString path = root.filePath(name);
+        CHECK(writeFile(path, name));
+        auto result = FileOperationService::moveInto({{path, false, false}}, root.filePath(folder));
+        CHECK(result.moved.size() == 1 && !QFile::exists(path));
+        QFile moved(root.filePath(folder + "/" + name));
+        CHECK(moved.open(QIODevice::ReadOnly));
+        CHECK(moved.readAll() == name.toUtf8());
+    }
     testMoveBasic();
     testMoveConflictRename();
     testMoveBatchConflict();

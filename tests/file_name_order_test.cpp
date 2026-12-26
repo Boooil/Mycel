@@ -33,6 +33,8 @@ QStringList sorted(QStringList names, bool descending)
 int main()
 {
     bool ok = true;
+    ok &= expectOrder(sorted({QStringLiteral("项目10.txt"), QStringLiteral("项目2.txt")}, false),
+                      {QStringLiteral("项目2.txt"), QStringLiteral("项目10.txt")}, "Chinese numeric order");
     const QStringList input = {QStringLiteral("item 10.txt"), QStringLiteral("item 2.txt"),
                                QStringLiteral("item 1.txt")};
 

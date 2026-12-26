@@ -2,8 +2,10 @@
 Type=Application
 Name=Mycel
 GenericName=Mind Map
+GenericName[zh_CN]=思维导图
 GenericName[ja]=マインドマップ
 Comment=Mind-map tool that uses folders and files as its data source
+Comment[zh_CN]=以文件夹和文件为数据源的思维导图工具
 Comment[ja]=フォルダーとファイルの構造をデータソースにするマインドマップツール
 Exec=mycel %f
 Icon=mycel

@@ -18,11 +18,11 @@ QWidget* MainWindow::createSearchBar()
 
         auto* inputRow = new QHBoxLayout();
         inputRow->setSpacing(6);
-        auto* caption = new QLabel(QStringLiteral("検索:"), searchBar_);
+        auto* caption = new QLabel(QCoreApplication::translate("Mycel", "検索:"), searchBar_);
         searchInput_ = new QLineEdit(searchBar_);
         searchInput_->setObjectName(QStringLiteral("SearchInput"));
         searchInput_->setClearButtonEnabled(true);
-        searchInput_->setPlaceholderText(QStringLiteral("ファイル名・フォルダ名・相対パス"));
+        searchInput_->setPlaceholderText(QCoreApplication::translate("Mycel", "ファイル名・フォルダ名・相対パス"));
         searchInput_->installEventFilter(this);  // Enter/Shift+Enter/Esc: see eventFilter()
         // A query is short; cap the field so it does not stretch across a wide window and
         // leave the count and the buttons right next to it.
@@ -32,13 +32,13 @@ QWidget* MainWindow::createSearchBar()
         searchCountLabel_->setMinimumWidth(110);
         searchPrevButton_ = new QToolButton(searchBar_);
         searchPrevButton_->setText(QStringLiteral("▲"));
-        searchPrevButton_->setToolTip(QStringLiteral("前の結果 (Shift+Enter)"));
+        searchPrevButton_->setToolTip(QCoreApplication::translate("Mycel", "前の結果 (Shift+Enter)"));
         searchNextButton_ = new QToolButton(searchBar_);
         searchNextButton_->setText(QStringLiteral("▼"));
-        searchNextButton_->setToolTip(QStringLiteral("次の結果 (Enter)"));
+        searchNextButton_->setToolTip(QCoreApplication::translate("Mycel", "次の結果 (Enter)"));
         auto* closeButton = new QToolButton(searchBar_);
         closeButton->setText(QStringLiteral("✕"));
-        closeButton->setToolTip(QStringLiteral("検索を閉じる (Esc)"));
+        closeButton->setToolTip(QCoreApplication::translate("Mycel", "検索を閉じる (Esc)"));
         inputRow->addWidget(caption);
         inputRow->addWidget(searchInput_, 1);
         inputRow->addWidget(searchCountLabel_);
@@ -212,18 +212,18 @@ void MainWindow::updateSearchBarStatus()
         if (searchController_.hasQuery()) {
             const int count = searchController_.resultCount();
             if (count == 0) {
-                text = QStringLiteral("0 件");
+                text = QCoreApplication::translate("Mycel", "0 件");
             } else if (searchController_.currentIndex() >= 0) {
                 text = QStringLiteral("%1 / %2").arg(searchController_.currentIndex() + 1).arg(count);
             } else {
-                text = QStringLiteral("%1 件").arg(count);
+                text = QCoreApplication::translate("Mycel", "%1 件").arg(count);
             }
         }
         if (!searchController_.indexComplete()) {
-            text += text.isEmpty() ? QStringLiteral("索引作成中…") : QStringLiteral("（索引作成中…）");
+            text += text.isEmpty() ? QCoreApplication::translate("Mycel", "索引作成中…") : QCoreApplication::translate("Mycel", "（索引作成中…）");
         }
         if (contentSearchRunning_) {
-            text += text.isEmpty() ? QStringLiteral("本文検索中…") : QStringLiteral("（本文検索中…）");
+            text += text.isEmpty() ? QCoreApplication::translate("Mycel", "本文検索中…") : QCoreApplication::translate("Mycel", "（本文検索中…）");
         }
         searchCountLabel_->setText(text);
         const bool hasResults = searchController_.resultCount() > 0;
@@ -240,7 +240,7 @@ void MainWindow::updateSearchBarStatus()
                 // Body-only hits are labelled so they are distinguishable from name matches (§13).
                 searchPathLabel_->setText(
                     searchController_.resultIsContentMatch(searchController_.currentIndex())
-                        ? QStringLiteral("%1（本文一致）").arg(entry->relativePath)
+                        ? QCoreApplication::translate("Mycel", "%1（本文一致）").arg(entry->relativePath)
                         : entry->relativePath);
             }
         }

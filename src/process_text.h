@@ -12,7 +12,7 @@ public:
         QString text = decoder_.decode(bytes);
         if (final) text.chop(1);
         if (!reported_ && decoder_.hasError()) {
-            text += QStringLiteral("\n[出力の文字コードが UTF-8 ではありません]\n");
+            text += QCoreApplication::translate("Mycel", "\n[出力の文字コードが UTF-8 ではありません]\n");
             reported_ = true;
         }
         return text;

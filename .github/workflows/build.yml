@@ -67,4 +67,15 @@ jobs:
       - name: Build Windows
         if: runner.os == 'Windows'
         shell: pwsh
-        run: .\scripts\build-windows.ps1
+        run: .\scripts\build-windows.ps1 -BuildDir build
+
+      - name: Check translations with Qt 6.8.3
+        if: runner.os == 'Linux'
+        run: |
+          git ls-files --error-unmatch translations/mycel_zh_CN.ts
+          cmake --build build --target update_translations
+          git diff --exit-code -- translations/mycel_zh_CN.ts
+          python3 scripts/check_translations.py
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error

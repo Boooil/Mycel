@@ -100,7 +100,7 @@ public:
         auto* footerLayout = new QHBoxLayout(footer);
         footerLayout->setContentsMargins(4, 0, 4, 2);
         footerLayout->addStretch(1);
-        auto* openButton = new QPushButton(QStringLiteral("YouTubeで開く"), footer);
+        auto* openButton = new QPushButton(QCoreApplication::translate("Mycel", "YouTubeで開く"), footer);
         openButton->setCursor(Qt::PointingHandCursor);
         footerLayout->addWidget(openButton);
         layout->addWidget(footer, 0);
@@ -111,7 +111,7 @@ public:
         thumbnailLabel_->installEventFilter(this);
         originalThumbnail_.load(thumbnailPath);
         if (originalThumbnail_.isNull()) {
-            thumbnailLabel_->setText(QStringLiteral("サムネイルがありません"));
+            thumbnailLabel_->setText(QCoreApplication::translate("Mycel", "サムネイルがありません"));
         } else {
             updateThumbnailPixmap();
         }
@@ -178,7 +178,7 @@ public:
         auto* footerLayout = new QHBoxLayout(footer);
         footerLayout->setContentsMargins(4, 0, 4, 2);
         footerLayout->addStretch(1);
-        auto* openButton = new QPushButton(QStringLiteral("開く"), footer);
+        auto* openButton = new QPushButton(QCoreApplication::translate("Mycel", "開く"), footer);
         openButton->setCursor(Qt::PointingHandCursor);
         footerLayout->addWidget(openButton);
         layout->addWidget(footer, 0);
@@ -189,7 +189,7 @@ public:
         thumbnailLabel_->installEventFilter(this);
         originalThumbnail_.load(thumbnailPath);
         if (originalThumbnail_.isNull()) {
-            thumbnailLabel_->setText(QStringLiteral("サムネイルがありません"));
+            thumbnailLabel_->setText(QCoreApplication::translate("Mycel", "サムネイルがありません"));
         } else {
             updateThumbnailPixmap();
         }
@@ -285,7 +285,7 @@ public:
         controlsLayout->setContentsMargins(4, 0, 4, 2);
         controlsLayout->setSpacing(6);
 
-        playButton_ = new QPushButton(QStringLiteral("再生"), controls);
+        playButton_ = new QPushButton(QCoreApplication::translate("Mycel", "再生"), controls);
         playButton_->setFixedWidth(54);
         positionSlider_ = new QSlider(Qt::Horizontal, controls);
         positionSlider_->setRange(0, 0);
@@ -307,7 +307,7 @@ public:
             }
         });
         connect(player_, &QMediaPlayer::playbackStateChanged, this, [this](QMediaPlayer::PlaybackState state) {
-            playButton_->setText(state == QMediaPlayer::PlayingState ? QStringLiteral("停止") : QStringLiteral("再生"));
+            playButton_->setText(state == QMediaPlayer::PlayingState ? QCoreApplication::translate("Mycel", "停止") : QCoreApplication::translate("Mycel", "再生"));
         });
         connect(player_, &QMediaPlayer::durationChanged, this, [this](qint64 duration) {
             positionSlider_->setRange(0, static_cast<int>(std::min<qint64>(duration, std::numeric_limits<int>::max())));

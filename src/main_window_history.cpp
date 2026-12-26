@@ -180,14 +180,14 @@ void MainWindow::updateUndoRedoActions()
         if (undoAction_) {
             const bool can = !undoStack_.empty();
             undoAction_->setEnabled(can);
-            undoAction_->setToolTip(can ? QStringLiteral("元に戻す: %1").arg(undoStack_.back().description)
-                                        : QStringLiteral("元に戻す"));
+            undoAction_->setToolTip(can ? QCoreApplication::translate("Mycel", "元に戻す: %1").arg(undoStack_.back().description)
+                                        : QCoreApplication::translate("Mycel", "元に戻す"));
         }
         if (redoAction_) {
             const bool can = !redoStack_.empty();
             redoAction_->setEnabled(can);
-            redoAction_->setToolTip(can ? QStringLiteral("やり直す: %1").arg(redoStack_.back().description)
-                                        : QStringLiteral("やり直す"));
+            redoAction_->setToolTip(can ? QCoreApplication::translate("Mycel", "やり直す: %1").arg(redoStack_.back().description)
+                                        : QCoreApplication::translate("Mycel", "やり直す"));
         }
     }
 

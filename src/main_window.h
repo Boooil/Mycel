@@ -1528,12 +1528,13 @@ public:
     void createBoardPattern(const QString& name);
 
 
-    void saveBoardPattern();
+    bool saveBoardPattern();
 
 
     bool loadBoardPattern(const QString& name);
 
 
+    QString suggestedBoardName() const;
     void ensureBoardPattern();
 
 

@@ -137,10 +137,10 @@ void MainWindow::createBoardPattern(const QString& name)
         recordDebugEvent(QStringLiteral("board pattern created: %1 (%2 cards)").arg(name).arg(boardCards_.size()));
     }
 
-void MainWindow::saveBoardPattern()
+bool MainWindow::saveBoardPattern()
 {
         if (!mycelStorageEnabled_ || boardPatternName_.isEmpty()) {
-            return;
+            return false;
         }
         QJsonObject cards;
         for (const auto& [key, state] : boardCards_) {
@@ -164,7 +164,10 @@ void MainWindow::saveBoardPattern()
         if (!boardPatternView_.isEmpty()) {
             rootObject.insert(QStringLiteral("view"), boardPatternView_);
         }
-        writeJsonFileAtomic(boardPatternFilePath(boardPatternName_), rootObject);
+        if (writeJsonFileAtomic(boardPatternFilePath(boardPatternName_), rootObject)) return true;
+        QMessageBox::warning(this, QStringLiteral("Mycel"),
+                             QCoreApplication::translate("Mycel", "パターン「%1」を保存できませんでした。").arg(boardPatternName_));
+        return false;
     }
 
 bool MainWindow::loadBoardPattern(const QString& name)
@@ -174,6 +177,7 @@ bool MainWindow::loadBoardPattern(const QString& name)
             return false;
         }
         const QJsonObject rootObject = QJsonDocument::fromJson(file.readAll()).object();
+        if (!rootObject.value(QStringLiteral("cards")).isObject()) return false;
         boardCards_.clear();
         const QJsonObject cards = rootObject.value(QStringLiteral("cards")).toObject();
         for (auto it = cards.begin(); it != cards.end(); ++it) {
@@ -189,16 +193,26 @@ bool MainWindow::loadBoardPattern(const QString& name)
         return true;
     }
 
+QString MainWindow::suggestedBoardName() const
+{
+        int number = 1;
+        QString name = QCoreApplication::translate("Mycel", "パターン1");
+        while (QFileInfo::exists(boardPatternFilePath(name))) {
+            name = QCoreApplication::translate("Mycel", "パターン%1").arg(++number);
+        }
+        return name;
+    }
+
 void MainWindow::ensureBoardPattern()
 {
         if (!boardPatternName_.isEmpty() && loadBoardPattern(boardPatternName_)) {
             return;
         }
         const QStringList names = availableBoardPatternNames();
-        if (!names.isEmpty() && loadBoardPattern(names.first())) {
-            return;
+        for (const auto& name : names) {
+            if (loadBoardPattern(name)) return;
         }
-        createBoardPattern(QStringLiteral("パターン1"));
+        createBoardPattern(suggestedBoardName());
     }
 
 void MainWindow::renderBoardScene(bool restoreView)
@@ -311,7 +325,7 @@ void MainWindow::boardCardMoved(NodeItem* item)
         item->syncFromNode();  // adopt the new position as the layout center
         scene_.setSceneRect(scene_.sceneRect().united(item->sceneBoundingRect().adjusted(-4000.0, -4000.0, 4000.0, 4000.0)));
         saveBoardPattern();
-        recordHistory(QStringLiteral("カード移動"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "カード移動"), {}, {}, historyBefore, historySelection);
         recordDebugEvent(QStringLiteral("board card moved: %1").arg(key));
     }
 
@@ -329,7 +343,7 @@ void MainWindow::hideBoardCard(const QString& path)
         it->second.visible = false;
         saveBoardPattern();
         renderBoardScene(false);
-        recordHistory(QStringLiteral("カード非表示"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "カード非表示"), {}, {}, historyBefore, historySelection);
         recordDebugEvent(QStringLiteral("board card hidden: %1").arg(relativeKeyForPath(path)));
     }
 
@@ -340,7 +354,7 @@ void MainWindow::setBoardMode(bool on, bool persistCurrent)
         }
         if (on && !mycelStorageEnabled_) {
             QMessageBox::information(this, QStringLiteral("Mycel"),
-                                     QStringLiteral(".mycel なしの制限モードではボード表示を使用できません。"));
+                                     QCoreApplication::translate("Mycel", ".mycel なしの制限モードではボード表示を使用できません。"));
             if (boardModeAction_) {
                 boardModeAction_->setChecked(false);
             }
@@ -380,7 +394,7 @@ void MainWindow::switchBoardPattern(const QString& name)
         if (name == boardPatternName_) {
             return;
         }
-        saveBoardPattern();
+        if (!saveBoardPattern()) return;
         if (loadBoardPattern(name)) {
             renderBoardScene(true);
             saveViewState();
@@ -391,24 +405,22 @@ void MainWindow::switchBoardPattern(const QString& name)
 void MainWindow::createBoardPatternInteractive()
 {
         bool ok = false;
-        QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QStringLiteral("新しいパターン名:"),
+        QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "新しいパターン名:"),
                                              QLineEdit::Normal,
-                                             QStringLiteral("パターン%1").arg(availableBoardPatternNames().size() + 1),
+                                             suggestedBoardName(),
                                              &ok);
         if (!ok || name.isEmpty()) {
             return;
         }
         if (!name.isValidUtf16() || name.contains(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("パターン名に使えない文字があります。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "パターン名に使えない文字があります。"));
             return;
         }
         if (QFileInfo::exists(boardPatternFilePath(name))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("同名のパターンが既にあります。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "同名のパターンが既にあります。"));
             return;
         }
-        if (boardMode_) {
-            saveBoardPattern();
-        }
+        if (boardMode_ && !saveBoardPattern()) return;
         createBoardPattern(name);
         if (boardMode_) {
             renderBoardScene(true);
@@ -425,22 +437,22 @@ void MainWindow::renameBoardPatternInteractive()
             return;
         }
         bool ok = false;
-        QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QStringLiteral("新しいパターン名:"),
+        QString name = QInputDialog::getText(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "新しいパターン名:"),
                                              QLineEdit::Normal, boardPatternName_, &ok);
         if (!ok || name.isEmpty() || name == boardPatternName_) {
             return;
         }
         if (!name.isValidUtf16() || name.contains(QRegularExpression(QStringLiteral("[\\\\/:*?\"<>|]")))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("パターン名に使えない文字があります。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "パターン名に使えない文字があります。"));
             return;
         }
         if (QFileInfo::exists(boardPatternFilePath(name))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("同名のパターンが既にあります。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "同名のパターンが既にあります。"));
             return;
         }
-        saveBoardPattern();
+        if (!saveBoardPattern()) return;
         if (!QFile::rename(boardPatternFilePath(boardPatternName_), boardPatternFilePath(name))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("パターン名を変更できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "パターン名を変更できませんでした。"));
             return;
         }
         boardPatternName_ = name;
@@ -455,13 +467,17 @@ void MainWindow::deleteBoardPatternInteractive()
         }
         const auto reply = QMessageBox::question(
             this, QStringLiteral("Mycel"),
-            QStringLiteral("ボードパターン「%1」を削除しますか？\n（ファイルの実体は削除されません）")
+            QCoreApplication::translate("Mycel", "ボードパターン「%1」を削除しますか？\n（ファイルの実体は削除されません）")
                 .arg(boardPatternName_),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (reply != QMessageBox::Yes) {
             return;
         }
-        QFile::remove(boardPatternFilePath(boardPatternName_));
+        if (!QFile::remove(boardPatternFilePath(boardPatternName_))) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"),
+                                 QCoreApplication::translate("Mycel", "パターン「%1」を削除できませんでした。").arg(boardPatternName_));
+            return;
+        }
         recordDebugEvent(QStringLiteral("board pattern deleted: %1").arg(boardPatternName_));
         boardPatternName_.clear();
         boardCards_.clear();
@@ -485,7 +501,7 @@ void MainWindow::showBoardHiddenCardsDialog()
 {
         if (!boardMode_) {
             QMessageBox::information(this, QStringLiteral("Mycel"),
-                                     QStringLiteral("ボード表示中のみ使用できます。"));
+                                     QCoreApplication::translate("Mycel", "ボード表示中のみ使用できます。"));
             return;
         }
         struct Entry {
@@ -507,29 +523,29 @@ void MainWindow::showBoardHiddenCardsDialog()
         }
         if (entries.empty()) {
             QMessageBox::information(this, QStringLiteral("Mycel"),
-                                     QStringLiteral("非表示・未配置のカードはありません。"));
+                                     QCoreApplication::translate("Mycel", "非表示・未配置のカードはありません。"));
             return;
         }
 
         QDialog dialog(this);
-        dialog.setWindowTitle(QStringLiteral("非表示カード一覧"));
+        dialog.setWindowTitle(QCoreApplication::translate("Mycel", "非表示カード一覧"));
         dialog.resize(560, 440);
         auto* layout = new QVBoxLayout(&dialog);
-        layout->addWidget(new QLabel(QStringLiteral("表示するカードを選択してください（複数選択可）"), &dialog));
+        layout->addWidget(new QLabel(QCoreApplication::translate("Mycel", "表示するカードを選択してください（複数選択可）"), &dialog));
         auto* list = new QListWidget(&dialog);
         list->setSelectionMode(QAbstractItemView::ExtendedSelection);
         for (const Entry& entry : entries) {
             auto* item = new QListWidgetItem(
                 QStringLiteral("%1  %2").arg(QDir::toNativeSeparators(entry.key),
-                                             entry.hidden ? QStringLiteral("（非表示）") : QStringLiteral("（未配置）")),
+                                             entry.hidden ? QCoreApplication::translate("Mycel", "（非表示）") : QCoreApplication::translate("Mycel", "（未配置）")),
                 list);
             item->setData(Qt::UserRole, entry.key);
             item->setData(Qt::UserRole + 1, entry.hidden);
         }
         layout->addWidget(list, 1);
         auto* buttonRow = new QHBoxLayout();
-        auto* showButton = new QPushButton(QStringLiteral("表示する"), &dialog);
-        auto* closeButton = new QPushButton(QStringLiteral("閉じる"), &dialog);
+        auto* showButton = new QPushButton(QCoreApplication::translate("Mycel", "表示する"), &dialog);
+        auto* closeButton = new QPushButton(QCoreApplication::translate("Mycel", "閉じる"), &dialog);
         buttonRow->addStretch(1);
         buttonRow->addWidget(showButton);
         buttonRow->addWidget(closeButton);
@@ -567,7 +583,7 @@ void MainWindow::showBoardHiddenCardsDialog()
         }
         saveBoardPattern();
         renderBoardScene(false);
-        recordHistory(QStringLiteral("カード表示"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "カード表示"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::updateBoardPatternMenu()
@@ -576,12 +592,12 @@ void MainWindow::updateBoardPatternMenu()
             return;
         }
         boardPatternMenu_->clear();
-        QAction* newAction = boardPatternMenu_->addAction(QStringLiteral("新規パターン作成…"));
+        QAction* newAction = boardPatternMenu_->addAction(QCoreApplication::translate("Mycel", "新規パターン作成…"));
         connect(newAction, &QAction::triggered, this, [this] { createBoardPatternInteractive(); });
-        QAction* renameAction = boardPatternMenu_->addAction(QStringLiteral("パターン名変更…"));
+        QAction* renameAction = boardPatternMenu_->addAction(QCoreApplication::translate("Mycel", "パターン名変更…"));
         renameAction->setEnabled(boardMode_ && !boardPatternName_.isEmpty());
         connect(renameAction, &QAction::triggered, this, [this] { renameBoardPatternInteractive(); });
-        QAction* deleteAction = boardPatternMenu_->addAction(QStringLiteral("パターン削除…"));
+        QAction* deleteAction = boardPatternMenu_->addAction(QCoreApplication::translate("Mycel", "パターン削除…"));
         deleteAction->setEnabled(boardMode_ && !boardPatternName_.isEmpty());
         connect(deleteAction, &QAction::triggered, this, [this] { deleteBoardPatternInteractive(); });
         const QStringList names = availableBoardPatternNames();

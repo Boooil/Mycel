@@ -30,13 +30,17 @@ inline QStringList startupArguments(int argc, char** argv)
     return result;
 }
 
+inline QString graphemePrefix(const QString& text, qsizetype limit)
+{
+    if (text.size() <= limit) return text;
+    QTextBoundaryFinder boundary(QTextBoundaryFinder::Grapheme, text);
+    boundary.setPosition(limit);
+    return text.left(boundary.isAtBoundary() ? limit : boundary.toPreviousBoundary());
+}
+
 inline QString shortLabel(const QString& text)
 {
-    if (text.size() <= 26) return text;
-    QTextBoundaryFinder boundary(QTextBoundaryFinder::Grapheme, text);
-    boundary.setPosition(25);
-    const auto end = boundary.isAtBoundary() ? 25 : boundary.toPreviousBoundary();
-    return text.left(end) + QStringLiteral("…");
+    return text.size() <= 26 ? text : graphemePrefix(text, 25) + QStringLiteral("…");
 }
 
 inline QString normalizedDirectoryPath(const QString& path)

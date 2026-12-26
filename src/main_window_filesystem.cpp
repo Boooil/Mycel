@@ -79,7 +79,7 @@ bool MainWindow::pauseFileSystemWatcherForFileOperation()
         }
         recordDebugEvent(QStringLiteral("file operation cancelled: watcher could not be paused"));
         QMessageBox::warning(this, QStringLiteral("Mycel"),
-                             QStringLiteral("フォルダ監視を解除できなかったため、操作を中止しました。\n"
+                             QCoreApplication::translate("Mycel", "フォルダ監視を解除できなかったため、操作を中止しました。\n"
                                             "もう一度お試しください。"));
         // The pause removed part of the watches before giving up and no rebuild follows a
         // cancelled operation, so re-arm them here (a no-op during an inline rename, whose

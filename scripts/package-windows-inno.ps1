@@ -317,6 +317,8 @@ foreach ($RuntimeDirectory in $RuntimeDirectories) {
 
 Copy-IfExists (Join-Path $RootDir "README.md") $StagingDir
 Copy-IfExists (Join-Path $RootDir "README.ja.md") $StagingDir
+Copy-Item -LiteralPath (Join-Path $RootDir "README.zh-CN.md") -Destination $StagingDir
+Copy-Item -LiteralPath (Join-Path $RootDir "translations/Qt-NOTICE.txt") -Destination $StagingDir
 Copy-IfExists (Join-Path $RootDir "LICENSE") $StagingDir
 Copy-Item -LiteralPath $IconPath -Destination $StagingDir -Force
 

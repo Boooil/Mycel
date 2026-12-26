@@ -421,14 +421,14 @@ inline QColor softFillFromColor(QColor color)
 inline std::vector<std::pair<QString, QColor>> colorPalette()
 {
     return {
-        {QStringLiteral("青"), QColor(QStringLiteral("#2563eb"))},
-        {QStringLiteral("水色"), QColor(QStringLiteral("#0891b2"))},
-        {QStringLiteral("緑"), QColor(QStringLiteral("#16a34a"))},
-        {QStringLiteral("黄"), QColor(QStringLiteral("#ca8a04"))},
-        {QStringLiteral("橙"), QColor(QStringLiteral("#ea580c"))},
-        {QStringLiteral("赤"), QColor(QStringLiteral("#dc2626"))},
-        {QStringLiteral("紫"), QColor(QStringLiteral("#9333ea"))},
-        {QStringLiteral("灰"), QColor(QStringLiteral("#64748b"))},
+        {QCoreApplication::translate("Mycel", "青"), QColor(QStringLiteral("#2563eb"))},
+        {QCoreApplication::translate("Mycel", "水色"), QColor(QStringLiteral("#0891b2"))},
+        {QCoreApplication::translate("Mycel", "緑"), QColor(QStringLiteral("#16a34a"))},
+        {QCoreApplication::translate("Mycel", "黄"), QColor(QStringLiteral("#ca8a04"))},
+        {QCoreApplication::translate("Mycel", "橙"), QColor(QStringLiteral("#ea580c"))},
+        {QCoreApplication::translate("Mycel", "赤"), QColor(QStringLiteral("#dc2626"))},
+        {QCoreApplication::translate("Mycel", "紫"), QColor(QStringLiteral("#9333ea"))},
+        {QCoreApplication::translate("Mycel", "灰"), QColor(QStringLiteral("#64748b"))},
     };
 }
 
@@ -489,9 +489,8 @@ inline QPixmap cachedImagePixmapForFile(const QFileInfo& info)
 {
     const QString path = info.absoluteFilePath();
     const QString cacheKey = QStringLiteral("mycel:image:%1:%2:%3")
-                                 .arg(path)
-                                 .arg(info.lastModified().toMSecsSinceEpoch())
-                                 .arg(info.size());
+                                 .arg(path, QString::number(info.lastModified().toMSecsSinceEpoch()),
+                                      QString::number(info.size()));
     QPixmap pixmap;
     if (QPixmapCache::find(cacheKey, &pixmap)) {
         return pixmap;
@@ -743,7 +742,9 @@ inline QImage epubCoverImage(const QFileInfo& info)
     }
 
     // hrefs are relative to the OPF location and may be percent-encoded.
-    href = QUrl::fromPercentEncoding(href.toUtf8());
+    const auto decoded = QByteArray::fromPercentEncoding(href.toUtf8());
+    if (!decoded.isValidUtf8() || decoded.contains('\0')) return {};
+    href = QString::fromUtf8(decoded);
     QString imagePath = opfDir.isEmpty() ? href : opfDir + QLatin1Char('/') + href;
     imagePath = QDir::cleanPath(imagePath);
     const QByteArray imageData = zipFileData(zip, imagePath);
@@ -953,7 +954,7 @@ inline QSizeF automaticPreviewSize(const QFileInfo& info)
         lines << stream.readLine();
     }
     if (lines.isEmpty()) {
-        lines << QStringLiteral("空のファイル");
+        lines << QCoreApplication::translate("Mycel", "空のファイル");
     }
 
     QTextDocument doc;
@@ -1891,7 +1892,7 @@ inline QString urlShortcutFileName(const QUrl& url)
         stem = QStringLiteral("URL");
     }
     if (stem.size() > 80) {
-        stem = stem.left(80).trimmed();
+        stem = graphemePrefix(stem, 80).trimmed();
     }
     return stem + QStringLiteral(".url");
 }
@@ -2716,6 +2717,7 @@ inline QString archiveRelativePath(QString path)
 
 inline bool isSafeArchiveRelativePath(const QString& path)
 {
+    if (!path.isValidUtf16() || path.contains(QChar::Null)) return false;
     const QString clean = archiveRelativePath(path);
     if (clean.isEmpty() || clean == QStringLiteral(".") || QDir::isAbsolutePath(clean)) {
         return false;
@@ -2909,11 +2911,11 @@ inline QString chooseRecentRootPath(QWidget* parent)
     }
 
     QDialog dialog(parent);
-    dialog.setWindowTitle(QStringLiteral("履歴から選択"));
+    dialog.setWindowTitle(QCoreApplication::translate("Mycel", "履歴から選択"));
     dialog.resize(640, 360);
 
     auto* layout = new QVBoxLayout(&dialog);
-    auto* label = new QLabel(QStringLiteral("ルートフォルダを選択してください。"), &dialog);
+    auto* label = new QLabel(QCoreApplication::translate("Mycel", "ルートフォルダを選択してください。"), &dialog);
     layout->addWidget(label);
 
     auto* list = new QListWidget(&dialog);
@@ -2928,8 +2930,8 @@ inline QString chooseRecentRootPath(QWidget* parent)
 
     auto* buttonRow = new QHBoxLayout;
     buttonRow->addStretch(1);
-    auto* cancelButton = new QPushButton(QStringLiteral("キャンセル"), &dialog);
-    auto* okButton = new QPushButton(QStringLiteral("開く"), &dialog);
+    auto* cancelButton = new QPushButton(QCoreApplication::translate("Mycel", "キャンセル"), &dialog);
+    auto* okButton = new QPushButton(QCoreApplication::translate("Mycel", "開く"), &dialog);
     okButton->setDefault(true);
     buttonRow->addWidget(cancelButton);
     buttonRow->addWidget(okButton);
@@ -2947,23 +2949,31 @@ inline QString chooseRecentRootPath(QWidget* parent)
 
 inline bool resolveStartupStorageMode(StartupOptions& options)
 {
+    if (!options.valid) return false;
     if (!options.mycelStorageEnabled) {
         rememberRootPath(options.rootPath);
         return true;
     }
 
-    while (!hasMycelFolder(options.rootPath)) {
+    for (;;) {
+        const QFileInfo root(options.rootPath);
+        if (!root.isDir() || !root.isReadable()) {
+            QMessageBox::warning(nullptr, QStringLiteral("Mycel"),
+                                 QCoreApplication::translate("Mycel", "指定したパスを開けません。\n%1").arg(options.rootPath));
+            return false;
+        }
+        if (hasMycelFolder(options.rootPath)) break;
         QMessageBox box;
         box.setWindowTitle(QStringLiteral("Mycel"));
         box.setIcon(QMessageBox::Question);
-        box.setText(QStringLiteral("ルートフォルダに .mycel フォルダがありません。"));
+        box.setText(QCoreApplication::translate("Mycel", "ルートフォルダに .mycel フォルダがありません。"));
         box.setInformativeText(
-            QStringLiteral("Mycel の並び順や色設定を保存するために .mycel フォルダを作成しますか？"));
-        QPushButton* createButton = box.addButton(QStringLiteral(".mycel を作成"), QMessageBox::AcceptRole);
-        QPushButton* restrictedButton = box.addButton(QStringLiteral(".mycel なしで開く"), QMessageBox::ActionRole);
-        QPushButton* historyButton = box.addButton(QStringLiteral("履歴から選択"), QMessageBox::ActionRole);
-        QPushButton* chooseButton = box.addButton(QStringLiteral("別フォルダを選択"), QMessageBox::ActionRole);
-        QPushButton* quitButton = box.addButton(QStringLiteral("終了"), QMessageBox::RejectRole);
+            QCoreApplication::translate("Mycel", "Mycel の並び順や色設定を保存するために .mycel フォルダを作成しますか？"));
+        QPushButton* createButton = box.addButton(QCoreApplication::translate("Mycel", ".mycel を作成"), QMessageBox::AcceptRole);
+        QPushButton* restrictedButton = box.addButton(QCoreApplication::translate("Mycel", ".mycel なしで開く"), QMessageBox::ActionRole);
+        QPushButton* historyButton = box.addButton(QCoreApplication::translate("Mycel", "履歴から選択"), QMessageBox::ActionRole);
+        QPushButton* chooseButton = box.addButton(QCoreApplication::translate("Mycel", "別フォルダを選択"), QMessageBox::ActionRole);
+        QPushButton* quitButton = box.addButton(QCoreApplication::translate("Mycel", "終了"), QMessageBox::RejectRole);
         historyButton->setEnabled(!recentRootPaths().isEmpty());
         box.setDefaultButton(createButton);
         box.setEscapeButton(quitButton);
@@ -2975,7 +2985,7 @@ inline bool resolveStartupStorageMode(StartupOptions& options)
                 return true;
             }
             QMessageBox::warning(nullptr, QStringLiteral("Mycel"),
-                                 QStringLiteral(".mycel フォルダを作成できませんでした。"));
+                                 QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             continue;
         }
 
@@ -2988,7 +2998,7 @@ inline bool resolveStartupStorageMode(StartupOptions& options)
         }
 
         if (box.clickedButton() == chooseButton) {
-            const QString dir = QFileDialog::getExistingDirectory(nullptr, QStringLiteral("ルートフォルダを選択"),
+            const QString dir = QFileDialog::getExistingDirectory(nullptr, QCoreApplication::translate("Mycel", "ルートフォルダを選択"),
                                                                   options.rootPath);
             if (!dir.isEmpty()) {
                 options.rootPath = normalizedDirectoryPath(dir);

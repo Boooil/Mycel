@@ -439,6 +439,12 @@ int main(int argc, char** argv)
     testEmptyQuery();
     testCaseInsensitive();
     testWidthNormalization();
+    auto chinese = makeController({entryFor(QStringLiteral("研发/项目Ａ/会议纪要.md")),
+                                   entryFor(QStringLiteral("研发/项目A/会议纪要.md"))});
+    chinese.setQuery(QStringLiteral("项目A 会议"));
+    CHECK(chinese.resultCount() == 2);
+    if (chinese.resultCount() == 2)
+        CHECK(chinese.resultAt(0).relativePath != chinese.resultAt(1).relativePath);
     testRankingOrder();
     testRelativePathOnlyMatch();
     testMultiWordAnd();

@@ -33,6 +33,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake ninja-build dpkg-dev \
+            qt6-tools-dev qt6-l10n-tools qt6-translations-l10n \
             qt6-base-dev qt6-multimedia-dev qt6-webengine-dev qt6-pdf-dev \
             libzip-dev zipcmp zipmerge ziptool \
             libgl1-mesa-dev libxkbcommon-dev
@@ -63,7 +64,11 @@ jobs:
         shell: bash
         run: |
           cmake --build build --config Release
-          ctest --test-dir build --output-on-failure
+          python3 scripts/check_translations.py
+          ctest --test-dir build -C Release --output-on-failure --no-tests=error
+          sudo apt-get install -y ./dist/*.deb
+          /usr/bin/mycel --version
+          QT_QPA_PLATFORM=offscreen build/mycel_localization_test /usr/bin/mycel "$(command -v python3)"
 
       - name: Show package metadata
         shell: bash

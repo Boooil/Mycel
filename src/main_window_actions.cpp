@@ -19,9 +19,9 @@ QString MainWindow::createFileInDirectory(const QString& dirPath, const QString&
         const MetadataSnapshot historyBefore = captureMetadataSnapshot();
         const QStringList historySelection = selectedNodePaths();
         QFile file(path);
-        if (!file.open(QIODevice::WriteOnly)) {
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
             recordDebugEvent(QStringLiteral("create file failed: %1").arg(QDir::toNativeSeparators(path)));
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ファイルを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ファイルを作成できませんでした。"));
             return QString();
         }
         file.close();
@@ -37,7 +37,7 @@ QString MainWindow::createFileInDirectory(const QString& dirPath, const QString&
         rebuild(false);
         selectNodePath(path, true);  // focus the newly created file
         const QString trashPath = allocateTrashPath(name);
-        recordHistory(QStringLiteral("ファイル作成"), {{trashPath, path}}, {{path, trashPath}},
+        recordHistory(QCoreApplication::translate("Mycel", "ファイル作成"), {{trashPath, path}}, {{path, trashPath}},
                       historyBefore, historySelection);
         return path;
     }
@@ -60,7 +60,7 @@ QString MainWindow::createFolderInDirectory(const QString& dirPath, const QStrin
         const QStringList historySelection = selectedNodePaths();
         if (!dir.mkdir(name)) {
             recordDebugEvent(QStringLiteral("create folder failed: %1").arg(QDir::toNativeSeparators(path)));
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "フォルダを作成できませんでした。"));
             return QString();
         }
         recordDebugEvent(QStringLiteral("created folder: %1").arg(relativeKeyForPath(path)));
@@ -75,7 +75,7 @@ QString MainWindow::createFolderInDirectory(const QString& dirPath, const QStrin
         rebuild(false);
         selectNodePath(path, true);  // focus the newly created folder
         const QString trashPath = allocateTrashPath(name);
-        recordHistory(QStringLiteral("フォルダ作成"), {{trashPath, path}}, {{path, trashPath}},
+        recordHistory(QCoreApplication::translate("Mycel", "フォルダ作成"), {{trashPath, path}}, {{path, trashPath}},
                       historyBefore, historySelection);
         return path;
     }
@@ -370,14 +370,14 @@ void MainWindow::openWithApplication(const QString& path)
         QProcess::startDetached(QStringLiteral("rundll32.exe"),
                                 {QStringLiteral("shell32.dll,OpenAs_RunDLL"), QDir::toNativeSeparators(target)});
 #elif defined(Q_OS_MACOS)
-        const QString app = QFileDialog::getOpenFileName(this, QStringLiteral("アプリケーションを選択"),
+        const QString app = QFileDialog::getOpenFileName(this, QCoreApplication::translate("Mycel", "アプリケーションを選択"),
                                                          QStringLiteral("/Applications"),
-                                                         QStringLiteral("アプリケーション (*.app)"));
+                                                         QCoreApplication::translate("Mycel", "アプリケーション (*.app)"));
         if (!app.isEmpty()) {
             QProcess::startDetached(QStringLiteral("open"), {QStringLiteral("-a"), app, target});
         }
 #else
-        const QString app = QFileDialog::getOpenFileName(this, QStringLiteral("アプリケーションを選択"));
+        const QString app = QFileDialog::getOpenFileName(this, QCoreApplication::translate("Mycel", "アプリケーションを選択"));
         if (!app.isEmpty()) {
             QProcess::startDetached(app, {target});
         }
@@ -441,7 +441,7 @@ void MainWindow::sortFolderChildren(const QString& folderPath, bool byDate, bool
                              .arg(relativeKeyForPath(folderPath),
                                   byDate ? QStringLiteral("date") : QStringLiteral("name"),
                                   descending ? QStringLiteral("desc") : QStringLiteral("asc")));
-        recordHistory(byDate ? QStringLiteral("日時で並べ替え") : QStringLiteral("名前で並べ替え"), {}, {},
+        recordHistory(byDate ? QCoreApplication::translate("Mycel", "日時で並べ替え") : QCoreApplication::translate("Mycel", "名前で並べ替え"), {}, {},
                       historyBefore, historySelection);
     }
 
@@ -490,8 +490,8 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
             "QPlainTextEdit { background: #111827; color: #e5e7eb; border: none; "
             "font-family: Menlo, Consolas, monospace; font-size: 12px; }"));
         auto* buttonRow = new QHBoxLayout();
-        auto* stopButton = new QPushButton(QStringLiteral("停止"), dialog);
-        auto* closeButton = new QPushButton(QStringLiteral("閉じる"), dialog);
+        auto* stopButton = new QPushButton(QCoreApplication::translate("Mycel", "停止"), dialog);
+        auto* closeButton = new QPushButton(QCoreApplication::translate("Mycel", "閉じる"), dialog);
         buttonRow->addWidget(stopButton);
         buttonRow->addStretch(1);
         buttonRow->addWidget(closeButton);
@@ -525,8 +525,8 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
                 [appendOutput, stopButton, onFinished, drain](int code, QProcess::ExitStatus status) {
                     drain(true);
                     appendOutput(status == QProcess::CrashExit
-                                     ? QStringLiteral("\n[プロセスが異常終了しました]")
-                                     : QStringLiteral("\n[終了コード %1]").arg(code));
+                                     ? QCoreApplication::translate("Mycel", "\n[プロセスが異常終了しました]")
+                                     : QCoreApplication::translate("Mycel", "\n[終了コード %1]").arg(code));
                     stopButton->setEnabled(false);
                     if (onFinished) {
                         onFinished(status == QProcess::CrashExit ? -1 : code);
@@ -534,7 +534,7 @@ void MainWindow::runProcessWithOutputDialog(const QString& title, const QString&
                 });
         connect(process, &QProcess::errorOccurred, dialog, [appendOutput, stopButton](QProcess::ProcessError error) {
             if (error != QProcess::FailedToStart) return;
-            appendOutput(QStringLiteral("\n[プロセスの起動に失敗しました]"));
+            appendOutput(QCoreApplication::translate("Mycel", "\n[プロセスの起動に失敗しました]"));
             stopButton->setEnabled(false);
         });
         connect(stopButton, &QPushButton::clicked, dialog, [process] {
@@ -563,11 +563,11 @@ void MainWindow::runGoScript(const QString& filePath)
         const QString goExe = QStandardPaths::findExecutable(QStringLiteral("go"));
         if (goExe.isEmpty()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("go コマンドが見つかりません。Go ツールチェーンをインストールし、PATH に追加してください。"));
+                                 QCoreApplication::translate("Mycel", "go コマンドが見つかりません。Go ツールチェーンをインストールし、PATH に追加してください。"));
             return;
         }
         recordDebugEvent(QStringLiteral("go run: %1").arg(relativeKeyForPath(filePath)));
-        runProcessWithOutputDialog(QStringLiteral("Go 実行: %1").arg(info.fileName()), goExe,
+        runProcessWithOutputDialog(QCoreApplication::translate("Mycel", "Go 実行: %1").arg(info.fileName()), goExe,
                                    {QStringLiteral("run"), info.absoluteFilePath()}, info.absolutePath());
     }
 
@@ -607,21 +607,21 @@ QString MainWindow::createPipelineOutput(const QString& scriptPath, const QStrin
         QString name = QStringLiteral("%1.%2").arg(base, ext);
         QString path = QDir(dirPath).filePath(name);
         for (int n = 2; QFileInfo::exists(path); ++n) {
-            name = QStringLiteral("%1 %2.%3").arg(base).arg(n).arg(ext);
+            name = QStringLiteral("%1 %2.%3").arg(base, QString::number(n), ext);
             path = QDir(dirPath).filePath(name);
         }
         QFile file(path);
-        if (!file.open(QIODevice::WriteOnly)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("出力ファイルを作成できませんでした。"));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "出力ファイルを作成できませんでした。"));
             return QString();
         }
         file.close();
-        beginHistoryGroup(QStringLiteral("出力ファイル作成"));
+        beginHistoryGroup(QCoreApplication::translate("Mycel", "出力ファイル作成"));
         appendCreatedItemToOrder(dirPath, name, false, scriptInfo.fileName());
         saveOrderFile();
         rebuild(false);
         const QString trashPath = allocateTrashPath(name);
-        recordHistory(QStringLiteral("出力ファイル作成"), {{trashPath, path}}, {{path, trashPath}},
+        recordHistory(QCoreApplication::translate("Mycel", "出力ファイル作成"), {{trashPath, path}}, {{path, trashPath}},
                       captureMetadataSnapshot(), selectedNodePaths());
         if (Node* from = nodeForPath(scriptPath)) {
             if (Node* to = nodeForPath(path)) {
@@ -642,14 +642,14 @@ void MainWindow::runPipelineForScript(const QString& scriptPath)
         if (runner.first.isEmpty()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
                                  scriptInfo.suffix().toLower() == QStringLiteral("py")
-                                     ? QStringLiteral("python が見つかりません。Python をインストールし、PATH に追加してください。")
-                                     : QStringLiteral("このスクリプトを実行するコマンドが見つかりません。"));
+                                     ? QCoreApplication::translate("Mycel", "python が見つかりません。Python をインストールし、PATH に追加してください。")
+                                     : QCoreApplication::translate("Mycel", "このスクリプトを実行するコマンドが見つかりません。"));
             return;
         }
         const QString inputPath = pipelineInputFor(scriptPath);
         if (inputPath.isEmpty()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("入力ファイルが接続されていません。入力ファイルをこのスクリプトへドラッグしてリンクしてください。"));
+                                 QCoreApplication::translate("Mycel", "入力ファイルが接続されていません。入力ファイルをこのスクリプトへドラッグしてリンクしてください。"));
             return;
         }
         QString outputPath = pipelineOutputFor(scriptPath);
@@ -667,7 +667,7 @@ void MainWindow::runPipelineForScript(const QString& scriptPath)
                              .arg(relativeKeyForPath(scriptPath), relativeKeyForPath(inputPath),
                                   relativeKeyForPath(outputPath)));
         const QString outPath = outputPath;
-        runProcessWithOutputDialog(QStringLiteral("パイプライン実行: %1").arg(scriptInfo.fileName()),
+        runProcessWithOutputDialog(QCoreApplication::translate("Mycel", "パイプライン実行: %1").arg(scriptInfo.fileName()),
                                    runner.first, args, scriptInfo.absolutePath(),
                                    [this, outPath](int code) {
                                        rebuild(false);  // reflect the regenerated output file
@@ -706,7 +706,7 @@ bool MainWindow::canEditTextFilePath(const QString& path) const
 void MainWindow::editTextFile(Node* node)
 {
         if (!canEditTextFile(node)) {
-            QMessageBox::information(this, QStringLiteral("Mycel"), QStringLiteral("このファイルは内蔵エディタで編集できません。"));
+            QMessageBox::information(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "このファイルは内蔵エディタで編集できません。"));
             return;
         }
 
@@ -721,7 +721,7 @@ void MainWindow::editTextFilePath(const QString& path)
             return;
         }
         if (!canEditTextFilePath(path)) {
-            QMessageBox::information(this, QStringLiteral("Mycel"), QStringLiteral("このファイルは内蔵エディタで編集できません。"));
+            QMessageBox::information(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "このファイルは内蔵エディタで編集できません。"));
             return;
         }
 
@@ -842,7 +842,7 @@ void MainWindow::setNodeColor(Node* node, const QColor& color)
         // not been observed yet, so an external rename before the next scan would be unrecoverable.
         ensureHashCachedForRenameTracking(node->path);
         scene_.update();  // color only affects painting, not layout
-        recordHistory(QStringLiteral("色変更"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色変更"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::setNodeColorPath(const QString& path, const QColor& color)
@@ -861,7 +861,7 @@ void MainWindow::setNodeColorPath(const QString& path, const QColor& color)
         ensureHashCachedForRenameTracking(path);
         scene_.update();  // color only affects painting, not layout
         selectNodePath(path, true);
-        recordHistory(QStringLiteral("色変更"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色変更"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::clearNodeColor(Node* node)
@@ -874,7 +874,7 @@ void MainWindow::clearNodeColor(Node* node)
         userColors_.erase(node->path);
         saveColorFile();
         scene_.update();  // color only affects painting, not layout
-        recordHistory(QStringLiteral("色クリア"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色クリア"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::clearNodeColorPath(const QString& path)
@@ -888,7 +888,7 @@ void MainWindow::clearNodeColorPath(const QString& path)
         saveColorFile();
         scene_.update();  // color only affects painting, not layout
         selectNodePath(path, true);
-        recordHistory(QStringLiteral("色クリア"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色クリア"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::setNodeColorForPaths(const QStringList& paths, const QColor& color)
@@ -918,7 +918,7 @@ void MainWindow::setNodeColorForPaths(const QStringList& paths, const QColor& co
         }
         saveColorFile();
         scene_.update();  // color only affects painting, not layout
-        recordHistory(QStringLiteral("色変更"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色変更"), {}, {}, historyBefore, historySelection);
     }
 
 bool MainWindow::clearNodeColorForPaths(const QStringList& paths)
@@ -942,7 +942,7 @@ bool MainWindow::clearNodeColorForPaths(const QStringList& paths)
         }
         saveColorFile();
         scene_.update();  // color only affects painting, not layout
-        recordHistory(QStringLiteral("色クリア"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "色クリア"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -1043,8 +1043,12 @@ bool MainWindow::renamePathTo(const QString& path, const QString& name)
         if (name.isEmpty() || name == info.fileName()) {
             return false;
         }
+        if (!name.isValidUtf16() || name.contains(QChar::Null)) {
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "名前を変更できませんでした。"));
+            return false;
+        }
         if (name.contains('/') || name.contains('\\')) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ファイル名に / または \\ は使えません。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ファイル名に / または \\ は使えません。"));
             return false;
         }
 
@@ -1054,7 +1058,7 @@ bool MainWindow::renamePathTo(const QString& path, const QString& name)
         // the SAME file. Allow that; only block when a genuinely different item is in the way.
         const bool caseOnlyRename = name.compare(info.fileName(), Qt::CaseInsensitive) == 0;
         if (QFileInfo::exists(destination) && !caseOnlyRename) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("同名のファイルまたはフォルダが既にあります。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "同名のファイルまたはフォルダが既にあります。"));
             return false;
         }
         const bool wasDir = info.isDir();
@@ -1079,7 +1083,7 @@ bool MainWindow::renamePathTo(const QString& path, const QString& name)
             renamed = QFile::rename(path, destination);
         }
         if (!renamed) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("名前を変更できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "名前を変更できませんでした。"));
             resetFileSystemWatcher();  // nothing changed, so no rebuild follows to re-arm the watches
             return false;
         }
@@ -1099,7 +1103,7 @@ bool MainWindow::renamePathTo(const QString& path, const QString& name)
         saveCollapsedFile();
         saveHashCacheFile();
         rebuild(false);
-        recordHistory(QStringLiteral("名前変更"), {{path, destination}}, {{destination, path}},
+        recordHistory(QCoreApplication::translate("Mycel", "名前変更"), {{path, destination}}, {{destination, path}},
                       historyBefore, historySelection);
         return true;
     }
@@ -1110,7 +1114,7 @@ void MainWindow::deleteFile(Node* node)
             return;
         }
         const QString filePath = node->path;
-        const QString message = QStringLiteral("このファイルを削除しますか？\n%1").arg(filePath);
+        const QString message = QCoreApplication::translate("Mycel", "このファイルを削除しますか？\n%1").arg(filePath);
         if (QMessageBox::question(this, QStringLiteral("Mycel"), message,
                                   QMessageBox::Yes | QMessageBox::Cancel,
                                   QMessageBox::Cancel) != QMessageBox::Yes) {
@@ -1120,7 +1124,7 @@ void MainWindow::deleteFile(Node* node)
         const QStringList historySelection = selectedNodePaths();
         const QString trashPath = moveToTrash(filePath);
         if (trashPath.isEmpty()) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ファイルを削除できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ファイルを削除できませんでした。"));
             return;
         }
         removeDeletedPathMetadata(filePath, false);
@@ -1131,7 +1135,7 @@ void MainWindow::deleteFile(Node* node)
         saveCollapsedFile();
         saveHashCacheFile();
         rebuild(false);
-        recordHistory(QStringLiteral("削除"), {{filePath, trashPath}}, {{trashPath, filePath}},
+        recordHistory(QCoreApplication::translate("Mycel", "削除"), {{filePath, trashPath}}, {{trashPath, filePath}},
                       historyBefore, historySelection);
     }
 
@@ -1146,7 +1150,7 @@ void MainWindow::deleteFolder(Node* node)
             return;
         }
         const QString folderPath = node->path;
-        const QString message = QStringLiteral("このフォルダと配下の項目を削除しますか？\n%1").arg(folderPath);
+        const QString message = QCoreApplication::translate("Mycel", "このフォルダと配下の項目を削除しますか？\n%1").arg(folderPath);
         if (QMessageBox::question(this, QStringLiteral("Mycel"), message,
                                   QMessageBox::Yes | QMessageBox::Cancel,
                                   QMessageBox::Cancel) != QMessageBox::Yes) {
@@ -1157,7 +1161,7 @@ void MainWindow::deleteFolder(Node* node)
         const QStringList historySelection = selectedNodePaths();
         const QString trashPath = moveToTrash(folderPath);
         if (trashPath.isEmpty()) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("フォルダを削除できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "フォルダを削除できませんでした。"));
             return;
         }
 
@@ -1169,7 +1173,7 @@ void MainWindow::deleteFolder(Node* node)
         saveCollapsedFile();
         saveHashCacheFile();
         rebuild(false);
-        recordHistory(QStringLiteral("削除"), {{folderPath, trashPath}}, {{trashPath, folderPath}},
+        recordHistory(QCoreApplication::translate("Mycel", "削除"), {{folderPath, trashPath}}, {{trashPath, folderPath}},
                       historyBefore, historySelection);
     }
 
@@ -1276,7 +1280,7 @@ void MainWindow::deleteSelectedItems()
             return;
         }
 
-        const QString message = QStringLiteral("選択した %1 個の項目を削除しますか？\nフォルダは配下の項目も削除されます。")
+        const QString message = QCoreApplication::translate("Mycel", "選択した %1 個の項目を削除しますか？\nフォルダは配下の項目も削除されます。")
                                     .arg(selectedCount);
         if (QMessageBox::question(this, QStringLiteral("Mycel"), message,
                                   QMessageBox::Yes | QMessageBox::Cancel,
@@ -1328,13 +1332,13 @@ void MainWindow::deleteSelectedItems()
         rebuild(false);
 
         if (!redoMoves.empty()) {
-            recordHistory(QStringLiteral("削除"), std::move(redoMoves), std::move(undoMoves),
+            recordHistory(QCoreApplication::translate("Mycel", "削除"), std::move(redoMoves), std::move(undoMoves),
                           historyBefore, historySelection);
         }
 
         if (!failed.isEmpty()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("削除できなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
+                                 QCoreApplication::translate("Mycel", "削除できなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
         }
     }
 
@@ -1653,8 +1657,8 @@ void MainWindow::exportArchive()
                                                                           : rootInfo.fileName());
         const QString defaultPath = QDir(rootInfo.absolutePath()).filePath(defaultName);
         const QString archivePath = QFileDialog::getSaveFileName(
-            this, QStringLiteral("Mycel アーカイブを書き出し"), defaultPath,
-            QStringLiteral("Mycel Archive (*.mycel.md);;Markdown (*.md);;All Files (*)"));
+            this, QCoreApplication::translate("Mycel", "Mycel アーカイブを書き出し"), defaultPath,
+            QCoreApplication::translate("Mycel", "Mycel Archive (*.mycel.md);;Markdown (*.md);;All Files (*)"));
         if (archivePath.isEmpty()) {
             return;
         }
@@ -1694,16 +1698,16 @@ void MainWindow::exportArchive()
         output += archiveLinksSection();
 
         if (!writeBytes(archivePath, output.toUtf8())) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("アーカイブを書き出せませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "アーカイブを書き出せませんでした。"));
             return;
         }
 
-        QString message = QStringLiteral("アーカイブを書き出しました。\n%1").arg(archivePath);
+        QString message = QCoreApplication::translate("Mycel", "アーカイブを書き出しました。\n%1").arg(archivePath);
         if (binaryCount > 0) {
-            message += QStringLiteral("\nバイナリファイルは次のフォルダへコピーしました。\n%1").arg(assetsDirPath);
+            message += QCoreApplication::translate("Mycel", "\nバイナリファイルは次のフォルダへコピーしました。\n%1").arg(assetsDirPath);
         }
         if (!failures.isEmpty()) {
-            message += QStringLiteral("\n\n処理できなかった項目があります。\n%1").arg(failures.join(QLatin1Char('\n')));
+            message += QCoreApplication::translate("Mycel", "\n\n処理できなかった項目があります。\n%1").arg(failures.join(QLatin1Char('\n')));
         }
         QMessageBox::information(this, QStringLiteral("Mycel"), message);
     }
@@ -1715,14 +1719,14 @@ void MainWindow::importArchive()
         }
 
         const QString archivePath = QFileDialog::getOpenFileName(
-            this, QStringLiteral("Mycel アーカイブを読み込み"), rootPath_,
-            QStringLiteral("Mycel Archive (*.mycel.md *.md);;All Files (*)"));
+            this, QCoreApplication::translate("Mycel", "Mycel アーカイブを読み込み"), rootPath_,
+            QCoreApplication::translate("Mycel", "Mycel Archive (*.mycel.md *.md);;All Files (*)"));
         if (archivePath.isEmpty()) {
             return;
         }
 
         const QString destinationPath = QFileDialog::getExistingDirectory(
-            this, QStringLiteral("インポート先ルートフォルダ"), rootPath_);
+            this, QCoreApplication::translate("Mycel", "インポート先ルートフォルダ"), rootPath_);
         if (destinationPath.isEmpty()) {
             return;
         }
@@ -1733,7 +1737,7 @@ void MainWindow::importArchive()
         if (!existing.isEmpty()) {
             const int answer = QMessageBox::question(
                 this, QStringLiteral("Mycel"),
-                QStringLiteral("インポート先フォルダに既存の項目があります。同名ファイルは上書きせずスキップします。\n続行しますか？"),
+                QCoreApplication::translate("Mycel", "インポート先フォルダに既存の項目があります。同名ファイルは上書きせずスキップします。\n続行しますか？"),
                 QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
             if (answer != QMessageBox::Yes) {
                 return;
@@ -1742,13 +1746,13 @@ void MainWindow::importArchive()
 
         QFile archiveFile(archivePath);
         if (!archiveFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("アーカイブを開けませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "アーカイブを開けませんでした。"));
             return;
         }
 
         const auto bytes = archiveFile.readAll();
         if (!bytes.isValidUtf8() || archiveFile.error() != QFile::NoError) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("アーカイブを UTF-8 で読み込めません。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "アーカイブを UTF-8 で読み込めません。"));
             return;
         }
         const QString archiveText = QString::fromUtf8(bytes);
@@ -1814,12 +1818,12 @@ void MainWindow::importArchive()
         rebuild(true);
         QTimer::singleShot(0, this, [this] { syncEditorPaneVisibility(); });
 
-        QString message = QStringLiteral("%1 件をインポートしました。\n%2").arg(importedCount).arg(destinationRoot);
+        QString message = QCoreApplication::translate("Mycel", "%1 件をインポートしました。\n%2").arg(importedCount).arg(destinationRoot);
         if (!mycelStorageEnabled_) {
-            message += QStringLiteral("\n\n--no-mycel モードのため、メタデータはこのセッション中のみ反映されます。");
+            message += QCoreApplication::translate("Mycel", "\n\n--no-mycel モードのため、メタデータはこのセッション中のみ反映されます。");
         }
         if (!failures.isEmpty()) {
-            message += QStringLiteral("\n\n処理できなかった項目があります。\n%1").arg(failures.join(QLatin1Char('\n')));
+            message += QCoreApplication::translate("Mycel", "\n\n処理できなかった項目があります。\n%1").arg(failures.join(QLatin1Char('\n')));
         }
         QMessageBox::information(this, QStringLiteral("Mycel"), message);
     }
@@ -1870,7 +1874,7 @@ void MainWindow::refreshDebugPane(const QString& eventMessage)
         const QList<QGraphicsItem*> selectedItems = scene_.selectedItems();
 
         QStringList lines;
-        lines << QStringLiteral("Mycel Debug");
+        lines << QCoreApplication::translate("Mycel", "Mycel Debug");
         lines << QStringLiteral("----------");
         lines << QStringLiteral("focusWidget: %1").arg(debugObjectName(focusWidget));
         lines << QStringLiteral("focusWidgetIsInlinePreview: %1").arg(isInlinePreviewObject(focusWidget) ? QStringLiteral("true") : QStringLiteral("false"));
@@ -1882,7 +1886,7 @@ void MainWindow::refreshDebugPane(const QString& eventMessage)
         lines << QStringLiteral("sideEditorEditing: %1").arg(sideEditorEditing_ ? QStringLiteral("true") : QStringLiteral("false"));
         lines << QStringLiteral("sideEditorPath: %1").arg(sideEditorPath_.isEmpty() ? QStringLiteral("(none)") : relativeKeyForPath(sideEditorPath_));
         lines << QStringLiteral("");
-        lines << QStringLiteral("Selected Paths");
+        lines << QCoreApplication::translate("Mycel", "Selected Paths");
         lines << QStringLiteral("--------------");
         const QStringList selectedPaths = selectedNodePaths();
         if (selectedPaths.isEmpty()) {
@@ -1893,7 +1897,7 @@ void MainWindow::refreshDebugPane(const QString& eventMessage)
             }
         }
         lines << QStringLiteral("");
-        lines << QStringLiteral("Recent Events");
+        lines << QCoreApplication::translate("Mycel", "Recent Events");
         lines << QStringLiteral("-------------");
         if (debugEvents_.isEmpty()) {
             lines << QStringLiteral("(none)");
@@ -2237,7 +2241,7 @@ bool MainWindow::archivePathForObject(const QJsonObject& object, QString& relati
 {
         relativePath = archiveRelativePath(object.value(QStringLiteral("path")).toString());
         if (!isSafeArchiveRelativePath(relativePath)) {
-            failures.append(QStringLiteral("不正なパス: %1").arg(relativePath));
+            failures.append(QCoreApplication::translate("Mycel", "不正なパス: %1").arg(relativePath));
             return false;
         }
         return true;
@@ -2279,7 +2283,7 @@ bool MainWindow::readArchiveTextBlock(const QStringList& lines, int& index, QStr
             ++cursor;
         }
         if (cursor >= lines.size()) {
-            failures.append(QStringLiteral("本文ブロックが見つかりません。"));
+            failures.append(QCoreApplication::translate("Mycel", "本文ブロックが見つかりません。"));
             return false;
         }
 
@@ -2290,7 +2294,7 @@ bool MainWindow::readArchiveTextBlock(const QStringList& lines, int& index, QStr
             ++cursor;
         }
         if (cursor >= lines.size()) {
-            failures.append(QStringLiteral("本文ブロックが閉じられていません。"));
+            failures.append(QCoreApplication::translate("Mycel", "本文ブロックが閉じられていません。"));
             return false;
         }
 
@@ -2312,7 +2316,7 @@ void MainWindow::importArchiveFile(const QJsonObject& object, const QStringList&
 
         const QString destinationPath = QDir(destinationRoot).filePath(relativePath);
         if (QFileInfo(destinationPath).exists()) {
-            failures.append(QStringLiteral("既に存在するためスキップ: %1").arg(destinationPath));
+            failures.append(QCoreApplication::translate("Mycel", "既に存在するためスキップ: %1").arg(destinationPath));
             if (object.value(QStringLiteral("type")).toString() == QStringLiteral("text")) {
                 QString ignored;
                 readArchiveTextBlock(lines, index, ignored, failures);
@@ -2336,7 +2340,7 @@ void MainWindow::importArchiveFile(const QJsonObject& object, const QStringList&
         } else {
             const QString binaryPath = archiveRelativePath(object.value(QStringLiteral("binary")).toString());
             if (!isSafeArchiveRelativePath(binaryPath)) {
-                failures.append(QStringLiteral("不正なバイナリ参照: %1").arg(binaryPath));
+                failures.append(QCoreApplication::translate("Mycel", "不正なバイナリ参照: %1").arg(binaryPath));
                 return;
             }
             const QString sourcePath = archiveDir.filePath(binaryPath);
@@ -2374,14 +2378,14 @@ void MainWindow::importArchiveLinks(const QStringList& lines, int& index, const 
             ++cursor;
         }
         if (cursor >= lines.size()) {
-            failures.append(QStringLiteral("関連情報の JSON ブロックが閉じられていません。"));
+            failures.append(QCoreApplication::translate("Mycel", "関連情報の JSON ブロックが閉じられていません。"));
             return;
         }
         index = cursor;
 
         const QJsonDocument doc = QJsonDocument::fromJson(body.join(QLatin1Char('\n')).toUtf8());
         if (!doc.isArray()) {
-            failures.append(QStringLiteral("関連情報の JSON を読み込めませんでした。"));
+            failures.append(QCoreApplication::translate("Mycel", "関連情報の JSON を読み込めませんでした。"));
             return;
         }
 

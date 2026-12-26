@@ -223,7 +223,7 @@ void MainWindow::saveOrderFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -241,7 +241,7 @@ void MainWindow::saveOrderFile()
         rootObject.insert(QStringLiteral("directories"), directories);
 
         if (!writeJsonFileAtomic(orderFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("並び順を保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "並び順を保存できませんでした。"));
         }
     }
 
@@ -275,7 +275,7 @@ void MainWindow::saveColorFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -289,7 +289,7 @@ void MainWindow::saveColorFile()
         rootObject.insert(QStringLiteral("colors"), colors);
 
         if (!writeJsonFileAtomic(colorFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("色設定を保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "色設定を保存できませんでした。"));
         }
     }
 
@@ -327,7 +327,7 @@ void MainWindow::saveHashCacheFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -345,7 +345,7 @@ void MainWindow::saveHashCacheFile()
         rootObject.insert(QStringLiteral("files"), files);
 
         if (!writeJsonFileAtomic(hashCacheFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ハッシュキャッシュを保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ハッシュキャッシュを保存できませんでした。"));
         }
     }
 
@@ -405,7 +405,7 @@ void MainWindow::savePreviewFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -438,7 +438,7 @@ void MainWindow::savePreviewFile()
         rootObject.insert(QStringLiteral("previews"), previews);
 
         if (!writeJsonFileAtomic(previewFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("プレビュー状態を保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "プレビュー状態を保存できませんでした。"));
         }
     }
 
@@ -476,7 +476,7 @@ void MainWindow::saveCollapsedFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -492,7 +492,7 @@ void MainWindow::saveCollapsedFile()
         rootObject.insert(QStringLiteral("folders"), folders);
 
         if (!writeJsonFileAtomic(collapsedFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("折りたたみ状態を保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "折りたたみ状態を保存できませんでした。"));
         }
     }
 
@@ -545,7 +545,7 @@ void MainWindow::saveLinkFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -571,7 +571,7 @@ void MainWindow::saveLinkFile()
         rootObject.insert(QStringLiteral("links"), links);
 
         if (!writeJsonFileAtomic(linkFilePath(), rootObject)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("関連設定を保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "関連設定を保存できませんでした。"));
         }
     }
 
@@ -618,7 +618,7 @@ void MainWindow::saveExternalRootsFile()
 
         QDir root(rootPath_);
         if (!root.mkpath(QStringLiteral(".mycel"))) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral(".mycel フォルダを作成できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
 
@@ -639,7 +639,7 @@ void MainWindow::saveExternalRootsFile()
 
         if (!writeJsonFileAtomic(externalRootsFilePath(), rootObject)) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("外部ルートのリンク設定を保存できませんでした。"));
+                                 QCoreApplication::translate("Mycel", "外部ルートのリンク設定を保存できませんでした。"));
         }
     }
 

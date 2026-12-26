@@ -85,6 +85,8 @@ cleanup_deploy_logs() {
 }
 trap cleanup_deploy_logs EXIT
 
+cp "$ROOT_DIR/README.zh-CN.md" "$ROOT_DIR/translations/Qt-NOTICE.txt" "$APP_BUNDLE/Contents/Resources/"
+
 if ! "$MACDEPLOYQT_BIN" "$APP_BUNDLE" \
     -sign-for-notarization="$APPLICATION_IDENTITY" >"$DEPLOY_LOG" 2>&1; then
     cat "$DEPLOY_LOG" >&2

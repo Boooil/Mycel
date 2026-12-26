@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include "language.h"
 
 MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* parent)
         : QMainWindow(parent), rootPath_(std::move(rootPath)), mycelStorageEnabled_(mycelStorageEnabled)
@@ -92,13 +93,13 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         setCentralWidget(centralContainer);
         searchController_.resetForRoot(rootPath_);
 
-        debugDock_ = new QDockWidget(QStringLiteral("Debug"), this);
+        debugDock_ = new QDockWidget(QCoreApplication::translate("Mycel", "Debug"), this);
         debugDock_->setObjectName(QStringLiteral("DebugDock"));
         auto* debugPanel = new QWidget(debugDock_);
         auto* debugLayout = new QVBoxLayout(debugPanel);
         debugLayout->setContentsMargins(6, 6, 6, 6);
         debugLayout->setSpacing(4);
-        auto* copyDebugButton = new QPushButton(QStringLiteral("Copy"), debugPanel);
+        auto* copyDebugButton = new QPushButton(QCoreApplication::translate("Mycel", "Copy"), debugPanel);
         copyDebugButton->setFixedWidth(88);
         debugText_ = new QPlainTextEdit(debugPanel);
         debugText_->setReadOnly(true);
@@ -114,70 +115,70 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         debugDock_->hide();
 
         // ---- Actions (shared by the menu bar and the toolbar) ----
-        undoAction_ = new QAction(QStringLiteral("元に戻す"), this);
+        undoAction_ = new QAction(QCoreApplication::translate("Mycel", "元に戻す"), this);
         undoAction_->setShortcut(QKeySequence::Undo);
         undoAction_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
         undoAction_->setEnabled(false);
         view_->addAction(undoAction_);
         connect(undoAction_, &QAction::triggered, this, [this] { performUndo(); });
-        redoAction_ = new QAction(QStringLiteral("やり直す"), this);
+        redoAction_ = new QAction(QCoreApplication::translate("Mycel", "やり直す"), this);
         redoAction_->setShortcut(QKeySequence::Redo);
         redoAction_->setShortcutContext(Qt::WidgetWithChildrenShortcut);
         redoAction_->setEnabled(false);
         view_->addAction(redoAction_);
         connect(redoAction_, &QAction::triggered, this, [this] { performRedo(); });
 
-        QAction* openAction = new QAction(QStringLiteral("フォルダを開く"), this);
-        QAction* exportAction = new QAction(QStringLiteral("エクスポート"), this);
-        QAction* importAction = new QAction(QStringLiteral("インポート"), this);
-        QAction* quitAction = new QAction(QStringLiteral("終了"), this);
+        QAction* openAction = new QAction(QCoreApplication::translate("Mycel", "フォルダを開く"), this);
+        QAction* exportAction = new QAction(QCoreApplication::translate("Mycel", "エクスポート"), this);
+        QAction* importAction = new QAction(QCoreApplication::translate("Mycel", "インポート"), this);
+        QAction* quitAction = new QAction(QCoreApplication::translate("Mycel", "終了"), this);
         quitAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Q")));
         quitAction->setShortcutContext(Qt::ApplicationShortcut);
         addAction(quitAction);
 
-        QAction* refreshAction = new QAction(QStringLiteral("更新"), this);
+        QAction* refreshAction = new QAction(QCoreApplication::translate("Mycel", "更新"), this);
         refreshAction->setShortcut(QKeySequence(Qt::Key_F5));
-        QAction* fitAction = new QAction(QStringLiteral("全体表示"), this);
+        QAction* fitAction = new QAction(QCoreApplication::translate("Mycel", "全体表示"), this);
         fitAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+0")));
-        QAction* maximizeAction = new QAction(QStringLiteral("最大化"), this);
+        QAction* maximizeAction = new QAction(QCoreApplication::translate("Mycel", "最大化"), this);
         maximizeAction->setShortcut(QKeySequence(Qt::Key_F11));
         maximizeAction->setShortcutContext(Qt::ApplicationShortcut);
         addAction(maximizeAction);
-        QAction* searchAction = new QAction(QStringLiteral("検索"), this);
+        QAction* searchAction = new QAction(QCoreApplication::translate("Mycel", "検索"), this);
         searchAction->setShortcut(QKeySequence::Find);
         searchAction->setShortcutContext(Qt::ApplicationShortcut);
         addAction(searchAction);
-        QAction* openSelectedPreviewsAction = new QAction(QStringLiteral("プレビューを開く"), this);
-        QAction* closeSelectedPreviewsAction = new QAction(QStringLiteral("プレビューを閉じる"), this);
-        editorPaneAction_ = new QAction(QStringLiteral("プレビューペイン"), this);
+        QAction* openSelectedPreviewsAction = new QAction(QCoreApplication::translate("Mycel", "プレビューを開く"), this);
+        QAction* closeSelectedPreviewsAction = new QAction(QCoreApplication::translate("Mycel", "プレビューを閉じる"), this);
+        editorPaneAction_ = new QAction(QCoreApplication::translate("Mycel", "プレビューペイン"), this);
         editorPaneAction_->setCheckable(true);
         editorPaneAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+E")));
         editorPaneAction_->setShortcutContext(Qt::ApplicationShortcut);
         editorPaneAction_->setChecked(QSettings().value(QStringLiteral("editor/paneVisible"), true).toBool());
         sideEditorPanel_->setVisible(editorPaneAction_->isChecked());
-        debugPaneAction_ = new QAction(QStringLiteral("デバッグ"), this);
+        debugPaneAction_ = new QAction(QCoreApplication::translate("Mycel", "デバッグ"), this);
         debugPaneAction_->setCheckable(true);
         debugPaneAction_->setShortcut(QKeySequence(QStringLiteral("F12")));
         debugPaneAction_->setShortcutContext(Qt::ApplicationShortcut);
 
-        QAction* renameSelectedAction = new QAction(QStringLiteral("名前を変更"), this);
+        QAction* renameSelectedAction = new QAction(QCoreApplication::translate("Mycel", "名前を変更"), this);
         renameSelectedAction->setShortcut(QKeySequence(Qt::Key_F2));
         renameSelectedAction->setShortcutContext(Qt::ApplicationShortcut);
         addAction(renameSelectedAction);
         renameSelectedAction_ = renameSelectedAction;
         // N / Shift+N are handled in keyPressEvent (they must not fire while editing text), so
         // these actions carry no shortcut; the tooltip names the key instead.
-        newFileAction_ = new QAction(QStringLiteral("ファイルを作成"), this);
-        newFolderAction_ = new QAction(QStringLiteral("フォルダを作成"), this);
+        newFileAction_ = new QAction(QCoreApplication::translate("Mycel", "ファイルを作成"), this);
+        newFolderAction_ = new QAction(QCoreApplication::translate("Mycel", "フォルダを作成"), this);
         connect(newFileAction_, &QAction::triggered, this, [this] { createFileInSelectedFolder(); });
         connect(newFolderAction_, &QAction::triggered, this, [this] { createFolderInSelectedFolder(); });
         updateSelectionActions();
 
         auto* editorPositionGroup = new QActionGroup(this);
         editorPositionGroup->setExclusive(true);
-        QAction* editorLeftAction = new QAction(QStringLiteral("左"), this);
-        QAction* editorRightAction = new QAction(QStringLiteral("右"), this);
-        QAction* editorBottomAction = new QAction(QStringLiteral("下"), this);
+        QAction* editorLeftAction = new QAction(QCoreApplication::translate("Mycel", "左"), this);
+        QAction* editorRightAction = new QAction(QCoreApplication::translate("Mycel", "右"), this);
+        QAction* editorBottomAction = new QAction(QCoreApplication::translate("Mycel", "下"), this);
         for (QAction* action : {editorLeftAction, editorRightAction, editorBottomAction}) {
             action->setCheckable(true);
             editorPositionGroup->addAction(action);
@@ -188,8 +189,8 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
 
         auto* themeGroup = new QActionGroup(this);
         themeGroup->setExclusive(true);
-        lightThemeAction_ = new QAction(QStringLiteral("ライト"), this);
-        darkThemeAction_ = new QAction(QStringLiteral("ダーク"), this);
+        lightThemeAction_ = new QAction(QCoreApplication::translate("Mycel", "ライト"), this);
+        darkThemeAction_ = new QAction(QCoreApplication::translate("Mycel", "ダーク"), this);
         for (QAction* action : {lightThemeAction_, darkThemeAction_}) {
             action->setCheckable(true);
             themeGroup->addAction(action);
@@ -198,9 +199,9 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         darkThemeAction_->setData(QStringLiteral("dark"));
 
         // ---- Menu bar: ファイル / 編集 / 表示 / 設定 ----
-        QMenu* fileMenu = menuBar()->addMenu(QStringLiteral("ファイル"));
+        QMenu* fileMenu = menuBar()->addMenu(QCoreApplication::translate("Mycel", "ファイル"));
         fileMenu->addAction(openAction);
-        QMenu* recentMenu = fileMenu->addMenu(QStringLiteral("履歴から開く"));
+        QMenu* recentMenu = fileMenu->addMenu(QCoreApplication::translate("Mycel", "履歴から開く"));
         connect(recentMenu, &QMenu::aboutToShow, this, [this, recentMenu] {
             recentMenu->clear();
             bool any = false;
@@ -213,7 +214,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
                 any = true;
             }
             if (!any) {
-                QAction* none = recentMenu->addAction(QStringLiteral("(履歴なし)"));
+                QAction* none = recentMenu->addAction(QCoreApplication::translate("Mycel", "(履歴なし)"));
                 none->setEnabled(false);
             }
         });
@@ -223,41 +224,62 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         fileMenu->addSeparator();
         fileMenu->addAction(quitAction);
 
-        QMenu* editMenu = menuBar()->addMenu(QStringLiteral("編集"));
+        QMenu* editMenu = menuBar()->addMenu(QCoreApplication::translate("Mycel", "編集"));
         editMenu->addAction(undoAction_);
         editMenu->addAction(redoAction_);
 
-        QMenu* viewMenu = menuBar()->addMenu(QStringLiteral("表示"));
+        QMenu* viewMenu = menuBar()->addMenu(QCoreApplication::translate("Mycel", "表示"));
         viewMenu->addAction(refreshAction);
         viewMenu->addAction(fitAction);
         viewMenu->addAction(maximizeAction);
         viewMenu->addAction(searchAction);
         viewMenu->addSeparator();
-        boardModeAction_ = viewMenu->addAction(QStringLiteral("ボード表示"));
+        boardModeAction_ = viewMenu->addAction(QCoreApplication::translate("Mycel", "ボード表示"));
         boardModeAction_->setCheckable(true);
         boardModeAction_->setEnabled(mycelStorageEnabled_);
         connect(boardModeAction_, &QAction::triggered, this, [this](bool on) { setBoardMode(on); });
-        boardPatternMenu_ = viewMenu->addMenu(QStringLiteral("ボードパターン"));
+        boardPatternMenu_ = viewMenu->addMenu(QCoreApplication::translate("Mycel", "ボードパターン"));
         boardPatternMenu_->setEnabled(mycelStorageEnabled_);
         updateBoardPatternMenu();
-        QAction* boardHiddenListAction = viewMenu->addAction(QStringLiteral("非表示カード一覧…"));
+        QAction* boardHiddenListAction = viewMenu->addAction(QCoreApplication::translate("Mycel", "非表示カード一覧…"));
         boardHiddenListAction->setEnabled(mycelStorageEnabled_);
         connect(boardHiddenListAction, &QAction::triggered, this, [this] { showBoardHiddenCardsDialog(); });
         viewMenu->addSeparator();
         viewMenu->addAction(openSelectedPreviewsAction);
         viewMenu->addAction(closeSelectedPreviewsAction);
         viewMenu->addSeparator();
-        toolbarVisibleAction_ = viewMenu->addAction(QStringLiteral("ツールバー"));
+        toolbarVisibleAction_ = viewMenu->addAction(QCoreApplication::translate("Mycel", "ツールバー"));
         toolbarVisibleAction_->setCheckable(true);
         toolbarVisibleAction_->setChecked(QSettings().value(QStringLiteral("ui/toolbarVisible"), true).toBool());
         viewMenu->addAction(editorPaneAction_);
         viewMenu->addAction(debugPaneAction_);
 
-        QMenu* settingsMenu = menuBar()->addMenu(QStringLiteral("設定"));
-        QMenu* themeMenu = settingsMenu->addMenu(QStringLiteral("テーマ"));
+        QMenu* settingsMenu = menuBar()->addMenu(QCoreApplication::translate("Mycel", "設定"));
+        QMenu* languageMenu = settingsMenu->addMenu(QCoreApplication::translate("Mycel", "言語"));
+        auto* languages = new QActionGroup(languageMenu);
+        const auto addLanguage = [this, languageMenu, languages](const QString& label, const QString& code) {
+            auto* action = languageMenu->addAction(label);
+            languages->addAction(action);
+            action->setCheckable(true);
+            action->setChecked(uiLanguage() == code);
+            connect(action, &QAction::triggered, this, [this, code] {
+                if (uiLanguage() == code) return;
+                QSettings settings;
+                settings.setValue(QStringLiteral("ui/language"), code);
+                settings.sync();
+                if (settings.status() != QSettings::NoError) {
+                    QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "言語設定を保存できませんでした。"));
+                    return;
+                }
+                QMessageBox::information(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "言語の変更は再起動後に反映されます。"));
+            });
+        };
+        addLanguage(QStringLiteral("简体中文"), QStringLiteral("zh_CN"));
+        addLanguage(QStringLiteral("日本語"), QStringLiteral("ja_JP"));
+        QMenu* themeMenu = settingsMenu->addMenu(QCoreApplication::translate("Mycel", "テーマ"));
         themeMenu->addAction(lightThemeAction_);
         themeMenu->addAction(darkThemeAction_);
-        QMenu* positionMenu = settingsMenu->addMenu(QStringLiteral("プレビュー位置"));
+        QMenu* positionMenu = settingsMenu->addMenu(QCoreApplication::translate("Mycel", "プレビュー位置"));
         positionMenu->addAction(editorLeftAction);
         positionMenu->addAction(editorRightAction);
         positionMenu->addAction(editorBottomAction);
@@ -324,7 +346,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
         }
 
         connect(openAction, &QAction::triggered, this, [this] {
-            const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("フォルダを開く"), rootPath_);
+            const QString dir = QFileDialog::getExistingDirectory(this, QCoreApplication::translate("Mycel", "フォルダを開く"), rootPath_);
             openRootFolder(dir);
         });
         connect(refreshAction, &QAction::triggered, this, [this] { refreshAll(); });
@@ -397,7 +419,7 @@ MainWindow::MainWindow(QString rootPath, bool mycelStorageEnabled, QWidget* pare
                 return;
             }
             sideEditorDirty_ = true;
-            sideEditorStatusLabel_->setText(QStringLiteral("保存待ち"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "保存待ち"));
             sideEditorSaveTimer_.start();
         });
         viewStateSaveTimer_.setSingleShot(true);
@@ -521,7 +543,7 @@ void MainWindow::openRootFolder(const QString& dir)
         const QString normalized = normalizedDirectoryPath(dir);
         if (!QFileInfo(normalized).isDir()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("フォルダが見つかりません:\n%1").arg(QDir::toNativeSeparators(dir)));
+                                 QCoreApplication::translate("Mycel", "フォルダが見つかりません:\n%1").arg(QDir::toNativeSeparators(dir)));
             return;
         }
         if (QDir::cleanPath(normalized) == QDir::cleanPath(rootPath_)) {
@@ -597,7 +619,7 @@ void MainWindow::makeFolderChildRoot(const QString& folderPath)
         }
         if (!QDir(folderPath).mkpath(QStringLiteral(".mycel"))) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral(".mycel フォルダを作成できませんでした。"));
+                                 QCoreApplication::translate("Mycel", ".mycel フォルダを作成できませんでした。"));
             return;
         }
         writeParentRootRecord(folderPath, rootPath_);  // record this root as the new child's parent
@@ -622,7 +644,7 @@ void MainWindow::linkExternalRootIntoFolder(const QString& folderPath)
             return;
         }
         const QString picked = QFileDialog::getExistingDirectory(
-            this, QStringLiteral("リンクする外部ルートのフォルダを選択"), rootPath_);
+            this, QCoreApplication::translate("Mycel", "リンクする外部ルートのフォルダを選択"), rootPath_);
         if (picked.isEmpty()) {
             return;
         }
@@ -630,12 +652,12 @@ void MainWindow::linkExternalRootIntoFolder(const QString& folderPath)
         const QString rootClean = QDir::cleanPath(rootPath_);
         if (target == rootClean) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("開いているルート自身はリンクできません。"));
+                                 QCoreApplication::translate("Mycel", "開いているルート自身はリンクできません。"));
             return;
         }
         if (target.startsWith(rootClean + QLatin1Char('/'))) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("現在のルート内のフォルダはリンクできません。\n"
+                                 QCoreApplication::translate("Mycel", "現在のルート内のフォルダはリンクできません。\n"
                                                 "フォルダを右クリックして「子ルートにする」を使ってください。"));
             return;
         }
@@ -644,7 +666,7 @@ void MainWindow::linkExternalRootIntoFolder(const QString& folderPath)
         for (const ExternalRootLink& link : externalRootLinks_) {
             if (link.dirKey == dirKey && resolvedExternalRootTarget(link) == target) {
                 QMessageBox::information(this, QStringLiteral("Mycel"),
-                                         QStringLiteral("このフォルダにはすでにリンクされています。"));
+                                         QCoreApplication::translate("Mycel", "このフォルダにはすでにリンクされています。"));
                 return;
             }
         }
@@ -663,7 +685,7 @@ void MainWindow::linkExternalRootIntoFolder(const QString& folderPath)
         recordDebugEvent(QStringLiteral("external root linked: %1 -> %2").arg(dirKey, stored));
         rebuild(false);
         selectNodePath(target, true);
-        recordHistory(QStringLiteral("外部ルートをリンク"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "外部ルートをリンク"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::removeExternalRootLinkAt(const QString& parentDirPath, const QString& targetPath)
@@ -688,7 +710,7 @@ void MainWindow::removeExternalRootLinkAt(const QString& parentDirPath, const QS
         saveExternalRootsFile();
         recordDebugEvent(QStringLiteral("external root unlinked: %1 -> %2").arg(dirKey, targetClean));
         rebuild(false);
-        recordHistory(QStringLiteral("外部ルートのリンク解除"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "外部ルートのリンク解除"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::integrateChildRootIntoParent(const QString& childDir)
@@ -701,7 +723,7 @@ void MainWindow::integrateChildRootIntoParent(const QString& childDir)
         }
         const auto reply = QMessageBox::question(
             this, QStringLiteral("Mycel"),
-            QStringLiteral("「%1」を親に統合します。\n子の .mycel を解除し、設定を親に取り込みます。よろしいですか？")
+            QCoreApplication::translate("Mycel", "「%1」を親に統合します。\n子の .mycel を解除し、設定を親に取り込みます。よろしいですか？")
                 .arg(QFileInfo(childDir).fileName()),
             QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
         if (reply != QMessageBox::Yes) {
@@ -816,8 +838,7 @@ void MainWindow::showCheatSheet()
 {
         QMessageBox::information(
             this, QStringLiteral("Mycel"),
-            QStringLiteral(
-                "キー操作\n"
+            QCoreApplication::translate("Mycel", "キー操作\n"
                 "? : このチートシートを表示\n"
                 "F2 : 単一選択したファイル/フォルダの名前を変更\n"
                 "F5 : 全体をリロード\n"
@@ -906,7 +927,7 @@ void MainWindow::loadMetadataAndReconcileHashCache()
 
 void MainWindow::showStartupLoadingIndicator()
 {
-        QGraphicsSimpleTextItem* text = scene_.addSimpleText(QStringLiteral("読み込み中…"));
+        QGraphicsSimpleTextItem* text = scene_.addSimpleText(QCoreApplication::translate("Mycel", "読み込み中…"));
         QFont font = text->font();
         font.setPointSize(15);
         text->setFont(font);

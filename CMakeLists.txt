@@ -10,6 +10,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Network Multimedia MultimediaWidgets)
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
 find_package(libzip QUIET)
 
 # Optional modules are searched only inside the Qt installation Qt6 itself came from
@@ -27,7 +28,10 @@ find_package(Qt6WebEngineCore QUIET CONFIG PATHS "${MYCEL_QT_CMAKE_DIR}" NO_DEFA
 find_package(Qt6WebEngineWidgets QUIET CONFIG PATHS "${MYCEL_QT_CMAKE_DIR}" NO_DEFAULT_PATH)
 find_package(Qt6Pdf QUIET CONFIG PATHS "${MYCEL_QT_CMAKE_DIR}" NO_DEFAULT_PATH)
 
-add_executable(mycel
+# Share the exact UI and embedded catalogs with the offscreen integration test.
+add_executable(mycel src/entry.cpp)
+target_link_libraries(mycel PRIVATE mycel_ui)
+add_library(mycel_ui OBJECT
     src/main.cpp
     src/main_window_core.cpp
     src/main_window_persistence.cpp
@@ -43,6 +47,33 @@ add_executable(mycel
     src/ruby_text_object.cpp
     assets/mycel.qrc
 )
+
+file(GLOB MYCEL_I18N_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/*.hpp")
+qt6_add_translations(mycel_ui
+    TS_FILES translations/mycel_zh_CN.ts
+    SOURCES ${MYCEL_I18N_SOURCES}
+    RESOURCE_PREFIX "/i18n"
+    LUPDATE_OPTIONS -locations relative -no-obsolete
+    LRELEASE_OPTIONS -nounfinished)
+
+# Use the same Qt kit as the linked libraries, including Debian's split translations package.
+get_target_property(MYCEL_QMAKE Qt6::qmake IMPORTED_LOCATION)
+execute_process(COMMAND "${MYCEL_QMAKE}" -query QT_INSTALL_TRANSLATIONS
+    OUTPUT_VARIABLE MYCEL_QT_TRANSLATIONS OUTPUT_STRIP_TRAILING_WHITESPACE)
+file(TO_CMAKE_PATH "${MYCEL_QT_TRANSLATIONS}" MYCEL_QT_TRANSLATIONS)
+set(MYCEL_QT_CATALOGS)
+foreach(locale zh_CN ja)
+    set(catalog "${MYCEL_QT_TRANSLATIONS}/qtbase_${locale}.qm")
+    if(NOT EXISTS "${catalog}")
+        message(FATAL_ERROR "Missing ${catalog}. Install Qt Translations (Debian: qt6-translations-l10n).")
+    endif()
+    list(APPEND MYCEL_QT_CATALOGS "${catalog}")
+endforeach()
+qt6_add_resources(mycel_ui "qt_languages" PREFIX "/i18n"
+    BASE "${MYCEL_QT_TRANSLATIONS}" FILES ${MYCEL_QT_CATALOGS})
 
 if(APPLE)
     target_sources(mycel PRIVATE assets/mycel.icns)
@@ -62,13 +93,14 @@ if(APPLE)
 endif()
 
 if(WIN32)
-    target_link_libraries(mycel PRIVATE shell32)
+    target_link_libraries(mycel_ui PUBLIC shell32)
     target_sources(mycel PRIVATE assets/mycel.rc)
     set_target_properties(mycel PROPERTIES WIN32_EXECUTABLE ON)
 endif()
 
 if(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
+    install(FILES README.zh-CN.md translations/Qt-NOTICE.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/mycel)
     install(TARGETS mycel RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
     install(FILES assets/mycel.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
@@ -76,38 +108,45 @@ if(UNIX AND NOT APPLE)
         DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
 endif()
 
-target_link_libraries(mycel PRIVATE Qt6::Widgets Qt6::Network Qt6::Multimedia Qt6::MultimediaWidgets)
+target_link_libraries(mycel_ui PUBLIC Qt6::Widgets Qt6::Network Qt6::Multimedia Qt6::MultimediaWidgets)
 if(TARGET libzip::zip)
-    target_link_libraries(mycel PRIVATE libzip::zip)
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_LIBZIP=1)
+    target_link_libraries(mycel_ui PUBLIC libzip::zip)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_LIBZIP=1)
 else()
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_LIBZIP=0)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_LIBZIP=0)
 endif()
 
 if(TARGET Qt6::WebEngineWidgets)
-    target_link_libraries(mycel PRIVATE Qt6::WebEngineWidgets)
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_WEBENGINE=1)
+    target_link_libraries(mycel_ui PUBLIC Qt6::WebEngineWidgets)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_WEBENGINE=1)
 else()
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_WEBENGINE=0)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_WEBENGINE=0)
 endif()
 
 if(TARGET Qt6::Pdf)
-    target_link_libraries(mycel PRIVATE Qt6::Pdf)
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_PDF=1)
+    target_link_libraries(mycel_ui PUBLIC Qt6::Pdf)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_PDF=1)
 else()
-    target_compile_definitions(mycel PRIVATE MYCEL_HAS_PDF=0)
+    target_compile_definitions(mycel_ui PUBLIC MYCEL_HAS_PDF=0)
 endif()
 
-target_compile_definitions(mycel PRIVATE
+target_compile_definitions(mycel_ui PUBLIC
     MYCEL_VERSION=\"${PROJECT_VERSION}\"
 )
 
-target_compile_options(mycel PRIVATE
+target_compile_options(mycel_ui PRIVATE
     $<$<CXX_COMPILER_ID:AppleClang,Clang,GNU>:-Wall -Wextra -Wpedantic>
 )
 
-# Tests for the pure core logic (no GUI). Run with: ctest --test-dir build
+# Core tests and offscreen UI integration. Run with: ctest --test-dir build
 enable_testing()
+
+add_executable(mycel_localization_test tests/localization_test.cpp)
+target_include_directories(mycel_localization_test PRIVATE src)
+target_link_libraries(mycel_localization_test PRIVATE mycel_ui)
+find_package(Python3 QUIET COMPONENTS Interpreter)
+add_test(NAME localization COMMAND mycel_localization_test $<TARGET_FILE:mycel> "${Python3_EXECUTABLE}")
+set_tests_properties(localization PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 75)
 
 find_package(Qt6 QUIET COMPONENTS Core)
 if(TARGET Qt6::Core)

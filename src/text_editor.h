@@ -212,7 +212,7 @@ public:
     {
         // The trailing [*] placeholder is required by setWindowModified() (called from
         // updateStatus()); Qt substitutes it with the platform's unsaved-change marker.
-        setWindowTitle(QStringLiteral("Mycel Editor - %1[*]").arg(QFileInfo(filePath_).fileName()));
+        setWindowTitle(QCoreApplication::translate("Mycel", "Mycel Editor - %1[*]").arg(QFileInfo(filePath_).fileName()));
         resize(860, 620);
 
         auto* layout = new QVBoxLayout(this);
@@ -227,8 +227,8 @@ public:
         statusLabel_ = new QLabel(this);
         buttonRow->addWidget(statusLabel_, 1);
 
-        saveButton_ = new QPushButton(QStringLiteral("保存"), this);
-        closeButton_ = new QPushButton(QStringLiteral("閉じる"), this);
+        saveButton_ = new QPushButton(QCoreApplication::translate("Mycel", "保存"), this);
+        closeButton_ = new QPushButton(QCoreApplication::translate("Mycel", "閉じる"), this);
         buttonRow->addWidget(saveButton_);
         buttonRow->addWidget(closeButton_);
         layout->addLayout(buttonRow);
@@ -284,7 +284,7 @@ protected:
         const QMessageBox::StandardButton result = QMessageBox::question(
             this,
             QStringLiteral("Mycel"),
-            QStringLiteral("変更を保存しますか？"),
+            QCoreApplication::translate("Mycel", "変更を保存しますか？"),
             QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel,
             QMessageBox::Save);
         if (result == QMessageBox::Cancel) {
@@ -303,7 +303,7 @@ private:
     {
         QFile file(filePath_);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ファイルを開けませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ファイルを開けませんでした。"));
             return false;
         }
 
@@ -322,7 +322,7 @@ private:
             const QMessageBox::StandardButton result = QMessageBox::question(
                 this,
                 QStringLiteral("Mycel"),
-                QStringLiteral("ファイルが外部で変更されています。上書きしますか？"),
+                QCoreApplication::translate("Mycel", "ファイルが外部で変更されています。上書きしますか？"),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No);
             if (result != QMessageBox::Yes) {
@@ -332,7 +332,7 @@ private:
 
         QFile file(filePath_);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("ファイルを保存できませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "ファイルを保存できませんでした。"));
             return false;
         }
 
@@ -355,7 +355,7 @@ private:
 
     void updateStatus()
     {
-        statusLabel_->setText(modified_ ? QStringLiteral("未保存") : QStringLiteral("保存済み"));
+        statusLabel_->setText(modified_ ? QCoreApplication::translate("Mycel", "未保存") : QCoreApplication::translate("Mycel", "保存済み"));
         saveButton_->setEnabled(!editor_->isReadOnly() && modified_);
         setWindowModified(modified_);
     }

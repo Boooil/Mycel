@@ -76,7 +76,7 @@ public:
         for (int number = 2; QFileInfo::exists(candidate) ||
                                (reservedNames && reservedNames->contains(candidateName.toCaseFolded()));
              ++number) {
-            candidateName = QStringLiteral("%1 %2%3").arg(baseName).arg(number).arg(suffix);
+            candidateName = QStringLiteral("%1 %2%3").arg(baseName, QString::number(number), suffix);
             candidate = target.filePath(candidateName);
         }
         if (reservedNames) {

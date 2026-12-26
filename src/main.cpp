@@ -155,6 +155,7 @@ using mycel::isDescendantPath;
 #include "parent_root_item.h"
 
 #include "main_window.h"
+#include "language.h"
 
 void NodeItem::contextMenuEvent(QGraphicsSceneContextMenuEvent* event)
 {
@@ -172,7 +173,7 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
     QMenu menu;
     const bool multiItemSelection = isSelected() && window->selectedDeletableItemCount() > 1;
     const QString itemPath = node_->path;
-    QAction* copyName = menu.addAction(QStringLiteral("名前をコピー"));
+    QAction* copyName = menu.addAction(QCoreApplication::translate("Mycel", "名前をコピー"));
     QObject::connect(copyName, &QAction::triggered, &menu, [name = node_->name] {
         QApplication::clipboard()->setText(name);
     });
@@ -182,7 +183,7 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
         if (!window || !window->mycelStorageEnabled()) {
             return;
         }
-        QMenu* colorMenu = parentMenu.addMenu(QStringLiteral("色"));
+        QMenu* colorMenu = parentMenu.addMenu(QCoreApplication::translate("Mycel", "色"));
         for (const auto& [label, color] : colorPalette()) {
             QAction* action = colorMenu->addAction(label);
             action->setData(color);
@@ -190,22 +191,22 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
             colorActions.push_back(action);
         }
         colorMenu->addSeparator();
-        clearColorAction = colorMenu->addAction(QStringLiteral("色をクリア"));
+        clearColorAction = colorMenu->addAction(QCoreApplication::translate("Mycel", "色をクリア"));
         clearColorAction->setEnabled(clearEnabled);
     };
 
     if (window->boardModeActive()) {
         // Board mode: no file-structure operations. Preview/open/colour plus "hide from pattern".
         const QString filePath = itemPath;
-        QAction* previewAction = menu.addAction(QStringLiteral("プレビューを開く/閉じる"));
-        QAction* openAction = menu.addAction(QStringLiteral("開く"));
-        QAction* openWithAction = menu.addAction(QStringLiteral("別のアプリで開く…"));
+        QAction* previewAction = menu.addAction(QCoreApplication::translate("Mycel", "プレビューを開く/閉じる"));
+        QAction* openAction = menu.addAction(QCoreApplication::translate("Mycel", "開く"));
+        QAction* openWithAction = menu.addAction(QCoreApplication::translate("Mycel", "別のアプリで開く…"));
         menu.addSeparator();
         std::vector<QAction*> colorActions;
         QAction* clearColorAction = nullptr;
         addColorMenu(menu, colorActions, clearColorAction, window->hasUserColorPath(itemPath));
         menu.addSeparator();
-        QAction* hideAction = menu.addAction(QStringLiteral("非表示（パターンから隠す）"));
+        QAction* hideAction = menu.addAction(QCoreApplication::translate("Mycel", "非表示（パターンから隠す）"));
         QAction* selected = menu.exec(screenPos);
         if (selected == previewAction) {
             QTimer::singleShot(0, window, [window, filePath] {
@@ -262,14 +263,14 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
             anySavedPreviewSize = anySavedPreviewSize || window->hasSavedPreviewSizePath(path);
         }
 
-        QAction* previewSelectionAction = menu.addAction(QStringLiteral("プレビューを開く/閉じる"));
+        QAction* previewSelectionAction = menu.addAction(QCoreApplication::translate("Mycel", "プレビューを開く/閉じる"));
         previewSelectionAction->setEnabled(!selectedFilePaths.isEmpty());
-        QAction* copySelectionAction = menu.addAction(QStringLiteral("コピー"));
-        QAction* deleteSelectionAction = menu.addAction(QStringLiteral("削除"));
+        QAction* copySelectionAction = menu.addAction(QCoreApplication::translate("Mycel", "コピー"));
+        QAction* deleteSelectionAction = menu.addAction(QCoreApplication::translate("Mycel", "削除"));
         menu.addSeparator();
-        QAction* unlinkSelectionAction = menu.addAction(QStringLiteral("関連を解除"));
+        QAction* unlinkSelectionAction = menu.addAction(QCoreApplication::translate("Mycel", "関連を解除"));
         unlinkSelectionAction->setEnabled(anyLinked);
-        QAction* resetPreviewSizeSelectionAction = menu.addAction(QStringLiteral("プレビューサイズを初期化"));
+        QAction* resetPreviewSizeSelectionAction = menu.addAction(QCoreApplication::translate("Mycel", "プレビューサイズを初期化"));
         resetPreviewSizeSelectionAction->setEnabled(anySavedPreviewSize);
         std::vector<QAction*> colorActions;
         QAction* clearColorAction = nullptr;
@@ -330,9 +331,9 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
             // A linked external root: only navigation and unlinking. The real folder is
             // never renamed/moved/deleted from this side.
             const QString doorParentPath = node_->parentPath;
-            QAction* openRootAction = menu.addAction(QStringLiteral("このルートを開く"));
+            QAction* openRootAction = menu.addAction(QCoreApplication::translate("Mycel", "このルートを開く"));
             menu.addSeparator();
-            QAction* unlinkAction = menu.addAction(QStringLiteral("外部ルートのリンクを解除"));
+            QAction* unlinkAction = menu.addAction(QCoreApplication::translate("Mycel", "外部ルートのリンクを解除"));
             QAction* doorSelected = menu.exec(screenPos);
             if (doorSelected == openRootAction) {
                 QTimer::singleShot(0, window, [window, folderPath] {
@@ -350,9 +351,9 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
             return;
         }
         if (node_->isSubRoot) {
-            QAction* openRootAction = menu.addAction(QStringLiteral("このルートを開く"));
+            QAction* openRootAction = menu.addAction(QCoreApplication::translate("Mycel", "このルートを開く"));
             menu.addSeparator();
-            QAction* integrateAction = menu.addAction(QStringLiteral("親に統合（.mycel を解除）"));
+            QAction* integrateAction = menu.addAction(QCoreApplication::translate("Mycel", "親に統合（.mycel を解除）"));
             QAction* subSelected = menu.exec(screenPos);
             if (subSelected == openRootAction) {
                 QTimer::singleShot(0, window, [window, folderPath] {
@@ -370,50 +371,50 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
             return;
         }
         // Group 1: open / view
-        QAction* openAction = menu.addAction(QStringLiteral("開く"));
-        QAction* collapseAction = menu.addAction(node_->collapsed ? QStringLiteral("展開") : QStringLiteral("折りたたむ"));
+        QAction* openAction = menu.addAction(QCoreApplication::translate("Mycel", "開く"));
+        QAction* collapseAction = menu.addAction(node_->collapsed ? QCoreApplication::translate("Mycel", "展開") : QCoreApplication::translate("Mycel", "折りたたむ"));
         menu.addSeparator();
         // Group 2: create
-        QMenu* newFileMenu = menu.addMenu(QStringLiteral("ファイルを作成"));
-        QAction* fileBelowAction = newFileMenu->addAction(QStringLiteral("下の階層に作成"));
-        QAction* fileSameAction = newFileMenu->addAction(QStringLiteral("同じ階層に作成"));
+        QMenu* newFileMenu = menu.addMenu(QCoreApplication::translate("Mycel", "ファイルを作成"));
+        QAction* fileBelowAction = newFileMenu->addAction(QCoreApplication::translate("Mycel", "下の階層に作成"));
+        QAction* fileSameAction = newFileMenu->addAction(QCoreApplication::translate("Mycel", "同じ階層に作成"));
         fileSameAction->setEnabled(!isRootFolder);
-        QMenu* newFolderMenu = menu.addMenu(QStringLiteral("フォルダを作成"));
-        QAction* folderBelowAction = newFolderMenu->addAction(QStringLiteral("下の階層に作成"));
-        QAction* folderSameAction = newFolderMenu->addAction(QStringLiteral("同じ階層に作成"));
+        QMenu* newFolderMenu = menu.addMenu(QCoreApplication::translate("Mycel", "フォルダを作成"));
+        QAction* folderBelowAction = newFolderMenu->addAction(QCoreApplication::translate("Mycel", "下の階層に作成"));
+        QAction* folderSameAction = newFolderMenu->addAction(QCoreApplication::translate("Mycel", "同じ階層に作成"));
         folderSameAction->setEnabled(!isRootFolder);
         menu.addSeparator();
         // Group 3: edit / clipboard
-        QAction* renameAction = menu.addAction(QStringLiteral("名前変更"));
+        QAction* renameAction = menu.addAction(QCoreApplication::translate("Mycel", "名前変更"));
         renameAction->setEnabled(!isRootFolder);
-        QAction* copyAction = menu.addAction(QStringLiteral("コピー"));
+        QAction* copyAction = menu.addAction(QCoreApplication::translate("Mycel", "コピー"));
         copyAction->setEnabled(!isRootFolder);
-        QAction* pasteAction = menu.addAction(QStringLiteral("貼り付け"));
+        QAction* pasteAction = menu.addAction(QCoreApplication::translate("Mycel", "貼り付け"));
         pasteAction->setEnabled(window->canPasteClipboardToFolderPath(folderPath));
-        QAction* deleteAction = menu.addAction(QStringLiteral("削除"));
+        QAction* deleteAction = menu.addAction(QCoreApplication::translate("Mycel", "削除"));
         deleteAction->setEnabled(!isRootFolder);
-        QAction* unlinkAction = menu.addAction(QStringLiteral("関連を解除"));
+        QAction* unlinkAction = menu.addAction(QCoreApplication::translate("Mycel", "関連を解除"));
         unlinkAction->setEnabled(window->hasIncomingFileLinkPath(folderPath));
-        QAction* moveLinkUpAction = menu.addAction(QStringLiteral("横リンクを上へ移動"));
+        QAction* moveLinkUpAction = menu.addAction(QCoreApplication::translate("Mycel", "横リンクを上へ移動"));
         moveLinkUpAction->setEnabled(window->canMoveFileLinkTargetPath(folderPath, -1));
-        QAction* moveLinkDownAction = menu.addAction(QStringLiteral("横リンクを下へ移動"));
+        QAction* moveLinkDownAction = menu.addAction(QCoreApplication::translate("Mycel", "横リンクを下へ移動"));
         moveLinkDownAction->setEnabled(window->canMoveFileLinkTargetPath(folderPath, 1));
         menu.addSeparator();
         // Group 4: organize / appearance
-        QMenu* sortMenu = menu.addMenu(QStringLiteral("並べ替え"));
-        QAction* sortNameAscAction = sortMenu->addAction(QStringLiteral("名前順（昇順）"));
-        QAction* sortNameDescAction = sortMenu->addAction(QStringLiteral("名前順（降順）"));
+        QMenu* sortMenu = menu.addMenu(QCoreApplication::translate("Mycel", "並べ替え"));
+        QAction* sortNameAscAction = sortMenu->addAction(QCoreApplication::translate("Mycel", "名前順（昇順）"));
+        QAction* sortNameDescAction = sortMenu->addAction(QCoreApplication::translate("Mycel", "名前順（降順）"));
         sortMenu->addSeparator();
-        QAction* sortDateAscAction = sortMenu->addAction(QStringLiteral("日時順（昇順）"));
-        QAction* sortDateDescAction = sortMenu->addAction(QStringLiteral("日時順（降順）"));
+        QAction* sortDateAscAction = sortMenu->addAction(QCoreApplication::translate("Mycel", "日時順（昇順）"));
+        QAction* sortDateDescAction = sortMenu->addAction(QCoreApplication::translate("Mycel", "日時順（降順）"));
         std::vector<QAction*> colorActions;
         QAction* clearColorAction = nullptr;
         addColorMenu(menu, colorActions, clearColorAction, window->hasUserColorPath(itemPath));
         menu.addSeparator();
         // Group 5: root management
-        QAction* makeChildRootAction = menu.addAction(QStringLiteral("子ルートにする（.mycel を作成）"));
+        QAction* makeChildRootAction = menu.addAction(QCoreApplication::translate("Mycel", "子ルートにする（.mycel を作成）"));
         makeChildRootAction->setEnabled(!isRootFolder && window->mycelStorageEnabled());
-        QAction* linkExternalRootAction = menu.addAction(QStringLiteral("外部ルートをリンク…"));
+        QAction* linkExternalRootAction = menu.addAction(QCoreApplication::translate("Mycel", "外部ルートをリンク…"));
         linkExternalRootAction->setEnabled(window->mycelStorageEnabled());
         QAction* selected = menu.exec(screenPos);
         const QString parentDir = QFileInfo(folderPath).absolutePath();
@@ -537,42 +538,42 @@ void NodeItem::showContextMenuAt(const QPoint& screenPos)
     } else {
         const QString filePath = itemPath;
         // Group 1: open / view
-        QAction* openAction = menu.addAction(QStringLiteral("開く"));
-        QAction* openWithAction = menu.addAction(QStringLiteral("別のアプリで開く…"));
-        QAction* previewAction = menu.addAction(QStringLiteral("プレビューを開く/閉じる"));
-        QAction* editAction = menu.addAction(QStringLiteral("編集"));
+        QAction* openAction = menu.addAction(QCoreApplication::translate("Mycel", "開く"));
+        QAction* openWithAction = menu.addAction(QCoreApplication::translate("Mycel", "別のアプリで開く…"));
+        QAction* previewAction = menu.addAction(QCoreApplication::translate("Mycel", "プレビューを開く/閉じる"));
+        QAction* editAction = menu.addAction(QCoreApplication::translate("Mycel", "編集"));
         editAction->setEnabled(window->canEditTextFilePath(filePath));
         // Group 2: run (scripts) — present only for runnable scripts
         QAction* runPipelineAction = window->isPipelineScriptFile(filePath)
-                                         ? menu.addAction(QStringLiteral("パイプライン実行"))
+                                         ? menu.addAction(QCoreApplication::translate("Mycel", "パイプライン実行"))
                                          : nullptr;
         QAction* runGoAction = window->isGoScriptFile(filePath)
-                                   ? menu.addAction(QStringLiteral("Go スクリプトとして実行"))
+                                   ? menu.addAction(QCoreApplication::translate("Mycel", "Go スクリプトとして実行"))
                                    : nullptr;
         if (runPipelineAction || runGoAction) {
             menu.insertSeparator(runPipelineAction ? runPipelineAction : runGoAction);
         }
         menu.addSeparator();
         // Group 3: create
-        QMenu* newFileMenu = menu.addMenu(QStringLiteral("ファイルを作成"));
-        QAction* newFileSameAction = newFileMenu->addAction(QStringLiteral("同じ階層に作成"));
-        QAction* newFileLinkAction = newFileMenu->addAction(QStringLiteral("横リンクで作成"));
+        QMenu* newFileMenu = menu.addMenu(QCoreApplication::translate("Mycel", "ファイルを作成"));
+        QAction* newFileSameAction = newFileMenu->addAction(QCoreApplication::translate("Mycel", "同じ階層に作成"));
+        QAction* newFileLinkAction = newFileMenu->addAction(QCoreApplication::translate("Mycel", "横リンクで作成"));
         newFileLinkAction->setEnabled(window->mycelStorageEnabled());
-        QAction* newFolderSameAction = menu.addAction(QStringLiteral("フォルダを作成（同じ階層）"));
+        QAction* newFolderSameAction = menu.addAction(QCoreApplication::translate("Mycel", "フォルダを作成（同じ階層）"));
         menu.addSeparator();
         // Group 4: edit / clipboard
-        QAction* renameAction = menu.addAction(QStringLiteral("名前変更"));
-        QAction* copyAction = menu.addAction(QStringLiteral("コピー"));
-        QAction* deleteAction = menu.addAction(QStringLiteral("削除"));
-        QAction* unlinkAction = menu.addAction(QStringLiteral("関連を解除"));
+        QAction* renameAction = menu.addAction(QCoreApplication::translate("Mycel", "名前変更"));
+        QAction* copyAction = menu.addAction(QCoreApplication::translate("Mycel", "コピー"));
+        QAction* deleteAction = menu.addAction(QCoreApplication::translate("Mycel", "削除"));
+        QAction* unlinkAction = menu.addAction(QCoreApplication::translate("Mycel", "関連を解除"));
         unlinkAction->setEnabled(window->hasIncomingFileLinkPath(filePath));
-        QAction* moveLinkUpAction = menu.addAction(QStringLiteral("横リンクを上へ移動"));
+        QAction* moveLinkUpAction = menu.addAction(QCoreApplication::translate("Mycel", "横リンクを上へ移動"));
         moveLinkUpAction->setEnabled(window->canMoveFileLinkTargetPath(filePath, -1));
-        QAction* moveLinkDownAction = menu.addAction(QStringLiteral("横リンクを下へ移動"));
+        QAction* moveLinkDownAction = menu.addAction(QCoreApplication::translate("Mycel", "横リンクを下へ移動"));
         moveLinkDownAction->setEnabled(window->canMoveFileLinkTargetPath(filePath, 1));
         menu.addSeparator();
         // Group 5: appearance
-        QAction* resetPreviewSizeAction = menu.addAction(QStringLiteral("プレビューサイズを初期化"));
+        QAction* resetPreviewSizeAction = menu.addAction(QCoreApplication::translate("Mycel", "プレビューサイズを初期化"));
         resetPreviewSizeAction->setEnabled(window->hasSavedPreviewSizePath(filePath));
         std::vector<QAction*> colorActions;
         QAction* clearColorAction = nullptr;
@@ -883,7 +884,7 @@ void NodeItem::createPreviewWidget()
     textEdit->setContextMenuPolicy(Qt::CustomContextMenu);
     QObject::connect(textEdit, &QWidget::customContextMenuRequested, textEdit, [textEdit](const QPoint& pos) {
         QMenu menu;
-        QAction* copyAction = menu.addAction(QStringLiteral("コピー"));
+        QAction* copyAction = menu.addAction(QCoreApplication::translate("Mycel", "コピー"));
         copyAction->setEnabled(textEdit->textCursor().hasSelection());
         QAction* selected = menu.exec(textEdit->mapToGlobal(pos));
         if (selected == copyAction) {
@@ -1211,7 +1212,7 @@ void mycelMessageHandler(QtMsgType type, const QMessageLogContext& context, cons
     }
 }
 
-int main(int argc, char* argv[])
+int mycelMain(int argc, char* argv[])
 {
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 #if MYCEL_HAS_WEBENGINE
@@ -1240,10 +1241,11 @@ int main(int argc, char* argv[])
     // with the installed desktop entry (taskbar icon, app grouping).
     app.setDesktopFileName(QStringLiteral("mycel"));
     g_previousMessageHandler = qInstallMessageHandler(mycelMessageHandler);
+    UiTranslations translations(uiLanguage());
     app.setWindowIcon(QIcon(":/icons/mycel.png"));
     if (!options.valid) {
         QMessageBox error(QMessageBox::Critical, QStringLiteral("Mycel"),
-                          QStringLiteral("指定したパスを開けません。\n%1").arg(options.rootPath));
+                          QCoreApplication::translate("Mycel", "指定したパスを開けません。\n%1").arg(options.rootPath));
         error.setTextFormat(Qt::PlainText);
         error.exec();
         return 1;

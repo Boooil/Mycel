@@ -103,13 +103,13 @@ bool MainWindow::pasteCopiedItems()
         saveOrderFile();
         rebuild(false);
         if (!redoMoves.empty()) {
-            recordHistory(QStringLiteral("貼り付け"), std::move(redoMoves), std::move(undoMoves),
+            recordHistory(QCoreApplication::translate("Mycel", "貼り付け"), std::move(redoMoves), std::move(undoMoves),
                           historyBefore, historySelection);
         }
 
         if (!failed.isEmpty()) {
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("コピーできなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
+                                 QCoreApplication::translate("Mycel", "コピーできなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
         }
         return true;
     }
@@ -172,7 +172,7 @@ void MainWindow::moveNode(Node* source, Node* targetDir)
 
         if (result.blocked) {
             recordDebugEvent(QStringLiteral("move node blocked"));
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("自分自身または配下へは移動できません。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "自分自身または配下へは移動できません。"));
             rebuild(false);
             return;
         }
@@ -180,7 +180,7 @@ void MainWindow::moveNode(Node* source, Node* targetDir)
             recordDebugEvent(QStringLiteral("move node failed: %1 -> %2")
                                  .arg(relativeKeyForPath(result.failed.front().first), result.failed.front().second));
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("移動できませんでした。\n%1").arg(result.failed.front().second));
+                                 QCoreApplication::translate("Mycel", "移動できませんでした。\n%1").arg(result.failed.front().second));
             rebuild(false);
             return;
         }
@@ -217,7 +217,7 @@ void MainWindow::moveNode(Node* source, Node* targetDir)
             redoMoves.push_back({entry.oldPath, entry.newPath});
             undoMoves.push_back({entry.newPath, entry.oldPath});
         }
-        recordHistory(QStringLiteral("移動"), std::move(redoMoves), std::move(undoMoves),
+        recordHistory(QCoreApplication::translate("Mycel", "移動"), std::move(redoMoves), std::move(undoMoves),
                       historyBefore, historySelection);
     }
 
@@ -295,7 +295,7 @@ void MainWindow::moveDragItemsToFolder(NodeItem* sourceItem, Node* targetDir)
         if (result.blocked) {
             recordDebugEvent(QStringLiteral("move drag blocked"));
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("自分自身または配下へは移動できません。"));
+                                 QCoreApplication::translate("Mycel", "自分自身または配下へは移動できません。"));
             rebuild(false);
             return;
         }
@@ -347,7 +347,7 @@ void MainWindow::moveDragItemsToFolder(NodeItem* sourceItem, Node* targetDir)
             undoMoves.push_back({entry.newPath, entry.oldPath});
         }
         if (!redoMoves.empty() || !unlinkTargets.empty()) {
-            const QString description = redoMoves.empty() ? QStringLiteral("関連付け解除") : QStringLiteral("移動");
+            const QString description = redoMoves.empty() ? QCoreApplication::translate("Mycel", "関連付け解除") : QCoreApplication::translate("Mycel", "移動");
             recordHistory(description, std::move(redoMoves), std::move(undoMoves),
                           historyBefore, historySelection);
         }
@@ -358,7 +358,7 @@ void MainWindow::moveDragItemsToFolder(NodeItem* sourceItem, Node* targetDir)
                 failed.append(QStringLiteral("%1\n%2").arg(path, message));
             }
             QMessageBox::warning(this, QStringLiteral("Mycel"),
-                                 QStringLiteral("移動できなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
+                                 QCoreApplication::translate("Mycel", "移動できなかった項目があります。\n%1").arg(failed.join(QLatin1Char('\n'))));
         }
     }
 
@@ -427,14 +427,14 @@ void MainWindow::importExternalUrlsToFolder(const QList<QUrl>& urls, Node* targe
         if (!importedNames.isEmpty()) {
             saveOrderFile();
             rebuild(false);
-            recordHistory(QStringLiteral("取り込み"), std::move(redoMoves), std::move(undoMoves),
+            recordHistory(QCoreApplication::translate("Mycel", "取り込み"), std::move(redoMoves), std::move(undoMoves),
                           historyBefore, historySelection);
         }
 
         if (!failedPaths.isEmpty()) {
             QMessageBox::warning(
                 this, QStringLiteral("Mycel"),
-                QStringLiteral("取り込めなかった項目があります。\n%1").arg(failedPaths.join(QLatin1Char('\n'))));
+                QCoreApplication::translate("Mycel", "取り込めなかった項目があります。\n%1").arg(failedPaths.join(QLatin1Char('\n'))));
         }
     }
 
@@ -539,14 +539,14 @@ void MainWindow::pasteClipboardToFolder(Node* targetDir)
         if (!saved && mimeData->hasImage()) {
             const QImage image = qvariant_cast<QImage>(mimeData->imageData());
             if (!image.isNull()) {
-                destinationPath = availableImportPath(targetDir->path, QStringLiteral("貼り付け画像.png"), false);
+                destinationPath = availableImportPath(targetDir->path, QCoreApplication::translate("Mycel", "貼り付け画像.png"), false);
                 saved = image.save(destinationPath, "PNG");
             }
         } else if (!saved && mimeData->hasHtml()) {
-            destinationPath = availableImportPath(targetDir->path, QStringLiteral("貼り付け.html"), false);
+            destinationPath = availableImportPath(targetDir->path, QCoreApplication::translate("Mycel", "貼り付け.html"), false);
             saved = writeBytes(destinationPath, mimeData->html().toUtf8());
         } else if (!saved && mimeData->hasText()) {
-            destinationPath = availableImportPath(targetDir->path, QStringLiteral("貼り付け.txt"), false);
+            destinationPath = availableImportPath(targetDir->path, QCoreApplication::translate("Mycel", "貼り付け.txt"), false);
             saved = writeBytes(destinationPath, mimeData->text().toUtf8());
         } else if (!saved) {
             const auto binaryFormat = pasteableBinaryFormat(mimeData);
@@ -554,13 +554,13 @@ void MainWindow::pasteClipboardToFolder(Node* targetDir)
                 saved = false;
             } else {
             const QString extension = extensionForMimeFormat(*binaryFormat);
-            destinationPath = availableImportPath(targetDir->path, QStringLiteral("貼り付け.%1").arg(extension), false);
+            destinationPath = availableImportPath(targetDir->path, QCoreApplication::translate("Mycel", "貼り付け.%1").arg(extension), false);
             saved = writeBytes(destinationPath, mimeData->data(*binaryFormat));
             }
         }
 
         if (!saved || destinationPath.isEmpty()) {
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("クリップボードの内容を貼り付けできませんでした。"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "クリップボードの内容を貼り付けできませんでした。"));
             return;
         }
 
@@ -569,7 +569,7 @@ void MainWindow::pasteClipboardToFolder(Node* targetDir)
         saveOrderFile();
         rebuild(false);
         const QString trashPath = allocateTrashPath(fileName);
-        recordHistory(QStringLiteral("貼り付け"), {{trashPath, destinationPath}},
+        recordHistory(QCoreApplication::translate("Mycel", "貼り付け"), {{trashPath, destinationPath}},
                       {{destinationPath, trashPath}}, historyBefore, historySelection);
     }
 
@@ -807,7 +807,7 @@ bool MainWindow::reorderNodeByY(Node* source, const NodeItem* sourceItem, qreal 
         } else {
             rebuild(false);
         }
-        recordHistory(QStringLiteral("並び替え"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "並び替え"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -886,7 +886,7 @@ bool MainWindow::reorderSelectedNode(int direction)
         saveOrderFile();
         reorderChildrenInPlace(*parent, order);
         relayout();
-        recordHistory(QStringLiteral("並び替え"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "並び替え"), {}, {}, historyBefore, historySelection);
         selectNodePath(path, true);
         return true;
     }

@@ -171,7 +171,7 @@ bool MainWindow::toggleSelectedFoldersCollapsed()
             saveCollapsedFile();
             rebuild(false);
             restoreSelection(selectedPaths, true);
-            recordHistory(QStringLiteral("折り畳み切替"), {}, {}, historyBefore, historySelection);
+            recordHistory(QCoreApplication::translate("Mycel", "折り畳み切替"), {}, {}, historyBefore, historySelection);
         } else {
             view_->setFocus(Qt::ShortcutFocusReason);
         }
@@ -208,7 +208,7 @@ void MainWindow::updateSideEditorForSelection()
         }
 
         if (node && node->isDir) {
-            clearSideEditor(QStringLiteral("フォルダが選択されています。"), {});
+            clearSideEditor(QCoreApplication::translate("Mycel", "フォルダが選択されています。"), {});
         } else if (node) {
             clearSideEditor({}, {});
         } else {
@@ -276,7 +276,7 @@ void MainWindow::loadSideEditorFile(const QString& path)
 
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            clearSideEditor(QStringLiteral("ファイルを開けませんでした。"), QStringLiteral("読み込み失敗"));
+            clearSideEditor(QCoreApplication::translate("Mycel", "ファイルを開けませんでした。"), QCoreApplication::translate("Mycel", "読み込み失敗"));
             return;
         }
 
@@ -292,9 +292,9 @@ void MainWindow::loadSideEditorFile(const QString& path)
         sideEditor_->moveCursor(QTextCursor::Start);
         sideEditorLoading_ = false;
         sidePreviewStack_->setCurrentWidget(sideEditor_);
-        setSidePaneMode(true, QStringLiteral("編集中"));
+        setSidePaneMode(true, QCoreApplication::translate("Mycel", "編集中"));
         sideEditorPathLabel_->setText(QDir::toNativeSeparators(relativeKeyForPath(path)));
-        sideEditorStatusLabel_->setText(QStringLiteral("保存済み"));
+        sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "保存済み"));
     }
 
 bool MainWindow::showUrlShortcutSidePreview(const QFileInfo& info)
@@ -327,16 +327,16 @@ bool MainWindow::showUrlShortcutSidePreview(const QFileInfo& info)
                     sidePreviewImage_->setPixmap(pixmap);
                 }
                 sidePreviewStack_->setCurrentWidget(sidePreviewImage_);
-                setSidePaneMode(false, QStringLiteral("URL プレビュー"));
-                sideEditorStatusLabel_->setText(QStringLiteral("URL プレビュー"));
+                setSidePaneMode(false, QCoreApplication::translate("Mycel", "URL プレビュー"));
+                sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "URL プレビュー"));
                 return true;
             }
         }
 
         const bool started = fetchUrlThumbnailForPreview(info.absoluteFilePath(), *url, false);
-        showSidePreviewText(started ? QStringLiteral("サムネイルを取得中です。\n\n%1").arg(url->toString())
-                                    : QStringLiteral("URLプレビュー画像を取得できませんでした。\n\n%1").arg(url->toString()),
-                            QStringLiteral("URL プレビュー"));
+        showSidePreviewText(started ? QCoreApplication::translate("Mycel", "サムネイルを取得中です。\n\n%1").arg(url->toString())
+                                    : QCoreApplication::translate("Mycel", "URLプレビュー画像を取得できませんでした。\n\n%1").arg(url->toString()),
+                            QCoreApplication::translate("Mycel", "URL プレビュー"));
         return true;
     }
 
@@ -355,11 +355,11 @@ void MainWindow::loadSidePreviewFile(const QString& path)
         sideEditor_->setPlainText({});
         sideEditorLoading_ = false;
         sideEditorPathLabel_->setText(QDir::toNativeSeparators(relativeKeyForPath(path)));
-        setSidePaneMode(false, QStringLiteral("プレビュー"));
+        setSidePaneMode(false, QCoreApplication::translate("Mycel", "プレビュー"));
 
         const QFileInfo info(path);
         if (!info.exists() || !info.isFile()) {
-            showSidePreviewText(QStringLiteral("ファイルを開けませんでした。"), QStringLiteral("読み込み失敗"));
+            showSidePreviewText(QCoreApplication::translate("Mycel", "ファイルを開けませんでした。"), QCoreApplication::translate("Mycel", "読み込み失敗"));
             return;
         }
         if (showUrlShortcutSidePreview(info)) {
@@ -377,23 +377,23 @@ void MainWindow::loadSidePreviewFile(const QString& path)
                     sidePreviewImage_->setPixmap(pixmap);
                 }
                 sidePreviewStack_->setCurrentWidget(sidePreviewImage_);
-                setSidePaneMode(false, QStringLiteral("1ページ目プレビュー"));
-                sideEditorStatusLabel_->setText(QStringLiteral("1ページ目プレビュー"));
+                setSidePaneMode(false, QCoreApplication::translate("Mycel", "1ページ目プレビュー"));
+                sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "1ページ目プレビュー"));
             } else {
-                showSidePreviewText(QStringLiteral("プレビューを開くと表示します"),
-                                    QStringLiteral("ドキュメント"));
+                showSidePreviewText(QCoreApplication::translate("Mycel", "プレビューを開くと表示します"),
+                                    QCoreApplication::translate("Mycel", "ドキュメント"));
             }
             return;
         }
         if (info.size() > 32 * 1024 * 1024 && !isVideoPreviewFile(info)) {
-            showSidePreviewText(QStringLiteral("ファイルが大きいためプレビューしません。"), QStringLiteral("プレビュー不可"));
+            showSidePreviewText(QCoreApplication::translate("Mycel", "ファイルが大きいためプレビューしません。"), QCoreApplication::translate("Mycel", "プレビュー不可"));
             return;
         }
 
         if (isImagePreviewFile(info)) {
             const QImage image = boundedPreviewImage(info, 4096);
             if (image.isNull()) {
-                showSidePreviewText(QStringLiteral("画像が大きすぎるか、読み込めませんでした。"), QStringLiteral("画像プレビュー失敗"));
+                showSidePreviewText(QCoreApplication::translate("Mycel", "画像が大きすぎるか、読み込めませんでした。"), QCoreApplication::translate("Mycel", "画像プレビュー失敗"));
                 return;
             }
             const QPixmap pixmap = QPixmap::fromImage(image);
@@ -403,32 +403,32 @@ void MainWindow::loadSidePreviewFile(const QString& path)
                 sidePreviewImage_->setPixmap(pixmap);
             }
             sidePreviewStack_->setCurrentWidget(sidePreviewImage_);
-            setSidePaneMode(false, QStringLiteral("画像プレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("画像プレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "画像プレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "画像プレビュー"));
             return;
         }
 
         if (isVideoPreviewFile(info)) {
             if (!sidePreviewPlayer_ || !sidePreviewVideo_) {
-                showSidePreviewText(QStringLiteral("動画プレビューを利用できません。"), QStringLiteral("動画プレビュー無効"));
+                showSidePreviewText(QCoreApplication::translate("Mycel", "動画プレビューを利用できません。"), QCoreApplication::translate("Mycel", "動画プレビュー無効"));
                 return;
             }
             sidePreviewPlayer_->setSource(QUrl::fromLocalFile(info.absoluteFilePath()));
             sidePreviewStack_->setCurrentWidget(sidePreviewVideo_);
             sidePreviewPlayer_->play();
-            setSidePaneMode(false, QStringLiteral("動画プレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("動画プレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "動画プレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "動画プレビュー"));
             return;
         }
 
         if (!isTextPreviewFile(info) || info.size() > 4 * 1024 * 1024) {
-            showSidePreviewText(QStringLiteral("このファイルはプレビューできません。"), QStringLiteral("プレビュー不可"));
+            showSidePreviewText(QCoreApplication::translate("Mycel", "このファイルはプレビューできません。"), QCoreApplication::translate("Mycel", "プレビュー不可"));
             return;
         }
 
         QFile file(info.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            showSidePreviewText(QStringLiteral("ファイルを開けませんでした。"), QStringLiteral("読み込み失敗"));
+            showSidePreviewText(QCoreApplication::translate("Mycel", "ファイルを開けませんでした。"), QCoreApplication::translate("Mycel", "読み込み失敗"));
             return;
         }
 
@@ -445,16 +445,16 @@ void MainWindow::loadSidePreviewFile(const QString& path)
                 web->setHtml(markdownToRichHtml(body), QUrl(QStringLiteral("qrc:/web/")));
                 applyHtmlPreviewZoom();
                 sidePreviewStack_->setCurrentWidget(web);
-                setSidePaneMode(false, QStringLiteral("Markdown プレビュー（図・数式）"));
-                sideEditorStatusLabel_->setText(QStringLiteral("Markdown プレビュー（図・数式）"));
+                setSidePaneMode(false, QCoreApplication::translate("Mycel", "Markdown プレビュー（図・数式）"));
+                sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "Markdown プレビュー（図・数式）"));
                 return;
             }
 #endif
             // Newline = line break, plus Aozora ruby and GitHub Alerts in their text rendition.
             sidePreviewText_->setMarkdown(mycel::prepareMarkdownSource(body));
             mycel::finishMarkdownDocument(sidePreviewText_->document(), currentAppTheme() == AppTheme::Dark);
-            setSidePaneMode(false, QStringLiteral("Markdown プレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("Markdown プレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "Markdown プレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "Markdown プレビュー"));
         } else if (isHtmlPreviewFile(info)) {
 #if MYCEL_HAS_WEBENGINE
             QWebEngineView* web = ensureHtmlPreviewView();
@@ -465,17 +465,17 @@ void MainWindow::loadSidePreviewFile(const QString& path)
             sidePreviewText_->setHtml(text);
             sidePreviewStack_->setCurrentWidget(sidePreviewText_);
 #endif
-            setSidePaneMode(false, QStringLiteral("HTML プレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("HTML プレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "HTML プレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "HTML プレビュー"));
             return;
         } else if (isCsvPreviewFile(info)) {
             sidePreviewText_->setHtml(csvToHtmlTable(text));
-            setSidePaneMode(false, QStringLiteral("CSV プレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("CSV プレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "CSV プレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "CSV プレビュー"));
         } else {
             sidePreviewText_->setPlainText(filterPreviewMetadataLines(text));
-            setSidePaneMode(false, QStringLiteral("テキストプレビュー"));
-            sideEditorStatusLabel_->setText(QStringLiteral("テキストプレビュー"));
+            setSidePaneMode(false, QCoreApplication::translate("Mycel", "テキストプレビュー"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "テキストプレビュー"));
         }
         sidePreviewStack_->setCurrentWidget(sidePreviewText_);
     }
@@ -672,7 +672,7 @@ void MainWindow::applyTheme(AppTheme theme, bool persist, bool refreshTree)
             loadSidePreviewFile(sideEditorPath_);
         } else {
             setSidePaneMode(sideEditorEditing_,
-                            sideEditorEditing_ ? QStringLiteral("編集中")
+                            sideEditorEditing_ ? QCoreApplication::translate("Mycel", "編集中")
                                                : (sideEditorStatusLabel_ ? sideEditorStatusLabel_->text() : QString()));
         }
         if (view_) {
@@ -832,8 +832,8 @@ void MainWindow::setSidePaneMode(bool editing, const QString& detail)
         const ThemeColors colors = currentThemeColors();
         if (editing) {
             sideModeLabel_->setText(detail.isEmpty()
-                                        ? QStringLiteral("EDIT")
-                                        : QStringLiteral("EDIT - %1").arg(detail));
+                                        ? QCoreApplication::translate("Mycel", "EDIT")
+                                        : QCoreApplication::translate("Mycel", "EDIT - %1").arg(detail));
             sideModeLabel_->setStyleSheet(QStringLiteral(
                                                "QLabel { background: %1; color: #ffffff; border-radius: 4px; "
                                                "font-weight: 700; padding: 3px 8px; }")
@@ -844,8 +844,8 @@ void MainWindow::setSidePaneMode(bool editing, const QString& detail)
                                                       cssColor(colors.editPanelBorder)));
         } else {
             sideModeLabel_->setText(detail.isEmpty()
-                                        ? QStringLiteral("PREVIEW")
-                                        : QStringLiteral("PREVIEW - %1").arg(detail));
+                                        ? QCoreApplication::translate("Mycel", "PREVIEW")
+                                        : QCoreApplication::translate("Mycel", "PREVIEW - %1").arg(detail));
             sideModeLabel_->setStyleSheet(QStringLiteral(
                                                "QLabel { background: %1; color: #ffffff; border-radius: 4px; "
                                                "font-weight: 700; padding: 3px 8px; }")
@@ -879,22 +879,22 @@ bool MainWindow::saveSideEditorNow()
 
         QFile file(sideEditorPath_);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-            sideEditorStatusLabel_->setText(QStringLiteral("保存失敗"));
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("右ペインの内容を保存できませんでした。"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "保存失敗"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "右ペインの内容を保存できませんでした。"));
             return false;
         }
 
         const QByteArray bytes = sideEditor_->toPlainText().toUtf8();
         if (file.write(bytes) != bytes.size()) {
-            sideEditorStatusLabel_->setText(QStringLiteral("保存失敗"));
-            QMessageBox::warning(this, QStringLiteral("Mycel"), QStringLiteral("右ペインの内容を保存できませんでした。"));
+            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "保存失敗"));
+            QMessageBox::warning(this, QStringLiteral("Mycel"), QCoreApplication::translate("Mycel", "右ペインの内容を保存できませんでした。"));
             return false;
         }
         file.close();
 
         sideEditorLastModified_ = QFileInfo(sideEditorPath_).lastModified();
         sideEditorDirty_ = false;
-        sideEditorStatusLabel_->setText(QStringLiteral("保存済み"));
+        sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "保存済み"));
         refreshInlinePreviewForPath(sideEditorPath_);
         if (!sideEditorEditing_) {
             loadSidePreviewFile(sideEditorPath_);
@@ -931,23 +931,23 @@ QStringList MainWindow::inlinePreviewLines(Node* node) const
         QStringList lines;
 
         if (isImagePreviewFile(info)) {
-            lines << QStringLiteral("画像ファイル");
+            lines << QCoreApplication::translate("Mycel", "画像ファイル");
             return lines;
         }
 
         if (info.suffix().compare(QStringLiteral("pdf"), Qt::CaseInsensitive) == 0) {
-            lines << QStringLiteral("PDFファイル");
+            lines << QCoreApplication::translate("Mycel", "PDFファイル");
             return lines;
         }
 
         if (!isTextPreviewFile(info) || info.size() > 1024 * 1024) {
-            lines << QStringLiteral("プレビューできないファイルです");
+            lines << QCoreApplication::translate("Mycel", "プレビューできないファイルです");
             return lines;
         }
 
         QFile file(info.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            lines << QStringLiteral("プレビューできません");
+            lines << QCoreApplication::translate("Mycel", "プレビューできません");
             return lines;
         }
 
@@ -959,7 +959,7 @@ QStringList MainWindow::inlinePreviewLines(Node* node) const
             }
         }
         if (lines.isEmpty()) {
-            lines << QStringLiteral("空のファイル");
+            lines << QCoreApplication::translate("Mycel", "空のファイル");
         }
         return lines;
     }
@@ -982,7 +982,7 @@ void MainWindow::resetPreviewSizePath(const QString& path)
         savePreviewFile();
         relayout();
         selectNodePath(path, true);
-        recordHistory(QStringLiteral("プレビューサイズ初期化"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビューサイズ初期化"), {}, {}, historyBefore, historySelection);
     }
 
 bool MainWindow::resetPreviewSizesForPaths(const QStringList& paths)
@@ -1005,7 +1005,7 @@ bool MainWindow::resetPreviewSizesForPaths(const QStringList& paths)
         }
         savePreviewFile();
         relayout();
-        recordHistory(QStringLiteral("プレビューサイズ初期化"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビューサイズ初期化"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -1022,18 +1022,18 @@ QString MainWindow::inlineMarkdownPreviewText(Node* node) const
 
         QFile file(info.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            return QStringLiteral("_Preview unavailable_");
+            return QCoreApplication::translate("Mycel", "_Preview unavailable_");
         }
 
         QByteArray data = file.read(64 * 1024);
         if (data.trimmed().isEmpty()) {
-            return QStringLiteral("空のファイル");
+            return QCoreApplication::translate("Mycel", "空のファイル");
         }
         if (!file.atEnd()) {
             data += "\n\n...";
         }
         const QString filtered = filterPreviewMetadataLines(QString::fromUtf8(data));
-        return filtered.trimmed().isEmpty() ? QStringLiteral("空のファイル") : filtered;
+        return filtered.trimmed().isEmpty() ? QCoreApplication::translate("Mycel", "空のファイル") : filtered;
     }
 
 void MainWindow::toggleInlinePreview(Node* node)
@@ -1120,7 +1120,7 @@ void MainWindow::setPreviewSize(Node* node, const QSizeF& size, bool preferHeigh
         }
         savePreviewFile();
         relayout();
-        recordHistory(QStringLiteral("プレビューサイズ変更"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビューサイズ変更"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::setImagePreviewScale(Node* node, qreal scale)
@@ -1140,7 +1140,7 @@ void MainWindow::setImagePreviewScale(Node* node, qreal scale)
         previewSizes_[node->path] = size;
         savePreviewFile();
         relayout();
-        recordHistory(QStringLiteral("プレビューサイズ変更"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビューサイズ変更"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::toggleCollapsed(Node* node)
@@ -1163,7 +1163,7 @@ void MainWindow::toggleCollapsedPath(const QString& path)
         saveCollapsedFile();
         rebuild(false);
         selectNodePath(path, true);
-        recordHistory(QStringLiteral("折り畳み切替"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "折り畳み切替"), {}, {}, historyBefore, historySelection);
     }
 
 void MainWindow::setSelectedFilePreviews(bool open)
@@ -1236,7 +1236,7 @@ void MainWindow::setFilePreviewsForPaths(const QStringList& paths, bool open)
             savePreviewFile();
             relayout();
             restoreSelection(selectedPaths);
-            recordHistory(QStringLiteral("プレビュー切替"), {}, {}, historyBefore, historySelection);
+            recordHistory(QCoreApplication::translate("Mycel", "プレビュー切替"), {}, {}, historyBefore, historySelection);
         }
     }
 
@@ -1251,7 +1251,7 @@ bool MainWindow::openInlinePreviewPath(const QString& path)
         savePreviewFile();
         relayout();
         selectNodePath(path);
-        recordHistory(QStringLiteral("プレビュー切替"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビュー切替"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -1266,7 +1266,7 @@ bool MainWindow::closeInlinePreviewPath(const QString& path)
         savePreviewFile();
         relayout();
         selectNodePath(path);
-        recordHistory(QStringLiteral("プレビュー切替"), {}, {}, historyBefore, historySelection);
+        recordHistory(QCoreApplication::translate("Mycel", "プレビュー切替"), {}, {}, historyBefore, historySelection);
         return true;
     }
 
@@ -1664,9 +1664,9 @@ bool MainWindow::fetchUrlThumbnailForPreview(const QString& path, const QUrl& pa
                 pendingUrlThumbnailInlineOpenPaths_.remove(path);
                 recordDebugEvent(QStringLiteral("url thumbnail page fetch failed: %1").arg(relativeKeyForPath(path)));
                 if (sideEditorPath_ == path && !sideEditorEditing_) {
-                    showSidePreviewText(QStringLiteral("URLプレビュー画像を取得できませんでした。\n\n%1")
+                    showSidePreviewText(QCoreApplication::translate("Mycel", "URLプレビュー画像を取得できませんでした。\n\n%1")
                                             .arg(pageUrl.toString()),
-                                        QStringLiteral("URL プレビュー"));
+                                        QCoreApplication::translate("Mycel", "URL プレビュー"));
                 }
                 return;
             }
@@ -1677,9 +1677,9 @@ bool MainWindow::fetchUrlThumbnailForPreview(const QString& path, const QUrl& pa
                 pendingUrlThumbnailInlineOpenPaths_.remove(path);
                 recordDebugEvent(QStringLiteral("url thumbnail image not found: %1").arg(relativeKeyForPath(path)));
                 if (sideEditorPath_ == path && !sideEditorEditing_) {
-                    showSidePreviewText(QStringLiteral("URLプレビュー画像が見つかりませんでした。\n\n%1")
+                    showSidePreviewText(QCoreApplication::translate("Mycel", "URLプレビュー画像が見つかりませんでした。\n\n%1")
                                             .arg(pageUrl.toString()),
-                                        QStringLiteral("URL プレビュー"));
+                                        QCoreApplication::translate("Mycel", "URL プレビュー"));
                 }
                 return;
             }
@@ -1704,9 +1704,9 @@ bool MainWindow::fetchUrlThumbnailForPreview(const QString& path, const QUrl& pa
                             recordDebugEvent(QStringLiteral("url thumbnail image fetch failed: %1")
                                                  .arg(relativeKeyForPath(path)));
                             if (sideEditorPath_ == path && !sideEditorEditing_) {
-                                showSidePreviewText(QStringLiteral("URLプレビュー画像を取得できませんでした。\n\n%1")
+                                showSidePreviewText(QCoreApplication::translate("Mycel", "URLプレビュー画像を取得できませんでした。\n\n%1")
                                                         .arg(pageUrl.toString()),
-                                                    QStringLiteral("URL プレビュー"));
+                                                    QCoreApplication::translate("Mycel", "URL プレビュー"));
                             }
                             return;
                         }
@@ -1724,8 +1724,8 @@ bool MainWindow::fetchUrlThumbnailForPreview(const QString& path, const QUrl& pa
                                 sidePreviewImage_->setPixmap(pixmap);
                             }
                             sidePreviewStack_->setCurrentWidget(sidePreviewImage_);
-                            setSidePaneMode(false, QStringLiteral("URL プレビュー"));
-                            sideEditorStatusLabel_->setText(QStringLiteral("URL プレビュー"));
+                            setSidePaneMode(false, QCoreApplication::translate("Mycel", "URL プレビュー"));
+                            sideEditorStatusLabel_->setText(QCoreApplication::translate("Mycel", "URL プレビュー"));
                         }
 
                         const bool openInline = pendingUrlThumbnailInlineOpenPaths_.contains(path);
